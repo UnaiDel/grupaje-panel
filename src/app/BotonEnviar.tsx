@@ -2,13 +2,13 @@
 
 import { useFormStatus } from "react-dom";
 
-export function BotonEnviar() {
+export function BotonEnviar({ accion }: { accion: (f: FormData) => void }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
-      name="_modo"
-      value="enviar"
+      data-modo="enviar"
+      formAction={accion}
       className="boton boton-primario"
       disabled={pending}
       onClick={(e) => {

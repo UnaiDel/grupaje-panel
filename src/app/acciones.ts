@@ -45,10 +45,3 @@ export async function accionReleer(f: FormData) {
   redirect(`/?id=${id}&msg=${encodeURIComponent("Email leído de nuevo.")}`);
 }
 
-/** Un único action para el formulario de la orden; el botón pulsado manda _modo. */
-export async function accionPedido(f: FormData) {
-  const modo = String(f.get("_modo") ?? "");
-  if (modo === "enviar") return accionEnviar(f);
-  if (modo === "leer") return accionReleer(f);
-  return accionGuardar(f);
-}

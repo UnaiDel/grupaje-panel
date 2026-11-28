@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { accionNuevoPedido, accionPedido, accionReleer } from "./acciones";
+import { accionEnviar, accionGuardar, accionNuevoPedido, accionReleer } from "./acciones";
 import { BotonEnviar } from "./BotonEnviar";
 import { Cargando } from "./Cargando";
 import { colaboradoras, configCubicaje, modoDemo } from "@/lib/config";
@@ -181,7 +181,7 @@ function Detalle({ p }: { p: Pedido }) {
       )}
 
       {p.datos && (
-        <form action={accionPedido} className="tarjeta orden">
+        <form action={accionGuardar} className="tarjeta orden">
           <input type="hidden" name="id" value={p.id} />
           <div className="orden-cabecera">
             <h2>Orden para la colaboradora</h2>
@@ -204,9 +204,9 @@ function Detalle({ p }: { p: Pedido }) {
             <p className="aviso aviso-ok">Enviada el {fecha(p.enviadoEn!)} a {p.enviadoA}.</p>
           ) : (
             <div className="botones">
-              <BotonEnviar />
-              <button type="submit" name="_modo" value="guardar" className="boton boton-secundario">Guardar cambios</button>
-              <button type="submit" name="_modo" value="leer" className="boton boton-secundario">Volver a leer el email</button>
+              <BotonEnviar accion={accionEnviar} />
+              <button type="submit" data-modo="guardar" formAction={accionGuardar} className="boton boton-secundario">Guardar cambios</button>
+              <button type="submit" data-modo="leer" formAction={accionReleer} className="boton boton-secundario">Volver a leer el email</button>
               <Cargando />
             </div>
           )}

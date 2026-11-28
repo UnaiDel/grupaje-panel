@@ -25,7 +25,7 @@ const FRASES: Record<string, string[]> = {
 /**
  * Se pone dentro de un <form>. Al enviarlo, tapa la pantalla con un camión
  * en marcha y frases que van cambiando, hasta que la página se actualiza.
- * El botón pulsado decide las frases con name="_modo" value="leer|enviar|guardar".
+ * El botón pulsado decide las frases con data-modo="leer|enviar|guardar".
  */
 export function Cargando({ modo = "leer" }: { modo?: string }) {
   const marca = useRef<HTMLSpanElement>(null);
@@ -42,7 +42,7 @@ export function Cargando({ modo = "leer" }: { modo?: string }) {
     const alEnviar = (e: SubmitEvent) => {
       if (e.defaultPrevented) return;
       const boton = e.submitter as HTMLButtonElement | null;
-      setActivo(boton?.name === "_modo" && boton.value ? boton.value : modo);
+      setActivo(boton?.dataset.modo ?? modo);
     };
     form.addEventListener("submit", alEnviar);
     return () => form.removeEventListener("submit", alEnviar);

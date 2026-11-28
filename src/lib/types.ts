@@ -1,0 +1,53 @@
+export type Palet = {
+  cantidad: number;
+  largoCm: number;
+  anchoCm: number;
+  altoCm: number;
+  /** Peso de cada palé en kg (null si el email no lo dice). */
+  pesoKg: number | null;
+};
+
+export type Punto = {
+  lugar: string | null;
+  direccion: string | null;
+  fecha: string | null;
+  franja: string | null;
+  contacto: string | null;
+};
+
+export type DatosPedido = {
+  cliente: string | null;
+  recogida: Punto;
+  entrega: Punto;
+  palets: Palet[];
+  observaciones: string | null;
+};
+
+export type Estado = "pendiente" | "faltan_datos" | "enviado" | "error";
+
+export type Pedido = {
+  id: string;
+  creadoEn: string;
+  emailDe: string;
+  emailAsunto: string;
+  emailTexto: string;
+  datos: DatosPedido | null;
+  faltan: string[];
+  estado: Estado;
+  colaboradora: number;
+  ordenAsunto: string;
+  ordenTexto: string;
+  enviadoEn: string | null;
+  enviadoA: string | null;
+  error: string | null;
+};
+
+export type Colaboradora = { nombre: string; email: string };
+
+export type ConfigCubicaje = {
+  largoCm: number;
+  anchoCm: number;
+  altoCm: number;
+  /** kg que se cuentan por cada m³ cuando el palé sobresale. */
+  factorKgM3: number;
+};

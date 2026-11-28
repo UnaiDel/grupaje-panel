@@ -26,7 +26,9 @@ export function explicarErrorAlmacen(e: unknown): { mensaje: string; detalle: st
   let mensaje = "No se puede conectar con la base de datos.";
   if (texto.includes("pgrst205") || texto.includes("42p01") || texto.includes("does not exist") || texto.includes("could not find the table")) {
     mensaje = "La tabla de pedidos no existe en Supabase. Ejecuta supabase/schema.sql en el SQL Editor.";
-  } else if (texto.includes("invalid api key") || texto.includes("jwt") || texto.includes("401") || texto.includes("permission denied")) {
+  } else if (texto.includes("42501") || texto.includes("permission denied")) {
+    mensaje = "La clave de Supabase no tiene permisos sobre la tabla. Ejecuta los GRANT del final de supabase/schema.sql en el SQL Editor.";
+  } else if (texto.includes("invalid api key") || texto.includes("jwt") || texto.includes("401")) {
     mensaje = "La clave de Supabase no es válida. Revisa SUPABASE_SERVICE_ROLE_KEY en Vercel (tiene que ser la secreta / service_role).";
   } else if (texto.includes("supabaseurl") || texto.includes("fetch failed") || texto.includes("enotfound")) {
     mensaje = "La dirección de Supabase no es válida. Revisa SUPABASE_URL en Vercel.";

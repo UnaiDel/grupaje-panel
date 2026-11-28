@@ -2,12 +2,13 @@
 
 import { useFormStatus } from "react-dom";
 
-export function BotonEnviar({ accion }: { accion: (f: FormData) => void }) {
+export function BotonEnviar() {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
-      formAction={accion}
+      name="_modo"
+      value="enviar"
       className="boton boton-primario"
       disabled={pending}
       onClick={(e) => {
@@ -16,7 +17,7 @@ export function BotonEnviar({ accion }: { accion: (f: FormData) => void }) {
         if (!window.confirm(`¿Enviar la orden a ${destino}?`)) e.preventDefault();
       }}
     >
-      {pending ? "Enviando…" : "Aprobar y enviar"}
+      Aprobar y enviar
     </button>
   );
 }

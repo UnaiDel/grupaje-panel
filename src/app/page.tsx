@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { accionEnviar, accionGuardar, accionNuevoPedido, accionReleer } from "./acciones";
+import { accionNuevoPedido, accionPedido, accionReleer } from "./acciones";
 import { BotonEnviar } from "./BotonEnviar";
+import { Cargando } from "./Cargando";
 import { colaboradoras, configCubicaje, modoDemo } from "@/lib/config";
 import { calcularCubicaje, fmt } from "@/lib/cubicaje";
 import { almacen, explicarErrorAlmacen } from "@/lib/store";
@@ -117,6 +118,7 @@ function NuevoPedido() {
       <textarea id="texto" name="texto" rows={12} required />
       <div className="botones">
         <button type="submit" className="boton boton-primario">Leer pedido</button>
+        <Cargando modo="leer" />
       </div>
     </form>
   );
@@ -158,6 +160,7 @@ function Detalle({ p }: { p: Pedido }) {
           <form action={accionReleer} className="en-linea">
             <input type="hidden" name="id" value={p.id} />
             <button className="boton boton-secundario">Volver a leer</button>
+            <Cargando modo="leer" />
           </form>
         </div>
       )}
@@ -178,7 +181,7 @@ function Detalle({ p }: { p: Pedido }) {
       )}
 
       {p.datos && (
-        <form className="tarjeta orden">
+        <form action={accionPedido} className="tarjeta orden">
           <input type="hidden" name="id" value={p.id} />
           <div className="orden-cabecera">
             <h2>Orden para la colaboradora</h2>
@@ -201,9 +204,10 @@ function Detalle({ p }: { p: Pedido }) {
             <p className="aviso aviso-ok">Enviada el {fecha(p.enviadoEn!)} a {p.enviadoA}.</p>
           ) : (
             <div className="botones">
-              <BotonEnviar accion={accionEnviar} />
-              <button type="submit" formAction={accionGuardar} className="boton boton-secundario">Guardar cambios</button>
-              <button type="submit" formAction={accionReleer} className="boton boton-secundario">Volver a leer el email</button>
+              <BotonEnviar />
+              <button type="submit" name="_modo" value="guardar" className="boton boton-secundario">Guardar cambios</button>
+              <button type="submit" name="_modo" value="leer" className="boton boton-secundario">Volver a leer el email</button>
+              <Cargando />
             </div>
           )}
         </form>

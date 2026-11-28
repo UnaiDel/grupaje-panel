@@ -3,7 +3,7 @@ import { accionEnviar, accionGuardar, accionNuevoPedido, accionReleer } from "./
 import { BotonEnviar } from "./BotonEnviar";
 import { colaboradoras, configCubicaje, modoDemo } from "@/lib/config";
 import { calcularCubicaje, fmt } from "@/lib/cubicaje";
-import { almacen } from "@/lib/store";
+import { almacen, explicarErrorAlmacen } from "@/lib/store";
 import type { Estado, Pedido, Punto } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,22 @@ export default async function Panel({
   searchParams: Promise<{ id?: string; nuevo?: string; msg?: string; err?: string }>;
 }) {
   const q = await searchParams;
-  const pedidos = await almacen().listar();
+  let pedidos: Pedido[];
+  try {
+    pedidos = await almacen().listar();
+  } catch (e) {
+    console.error("listar pedidos", e);
+    const { mensaje, detalle } = explicarErrorAlmacen(e);
+    return (
+      <main className="contenedor" style={{ paddingTop: 40 }}>
+        <div className="tarjeta">
+          <h1>No se pueden cargar los pedidos</h1>
+          <p className="aviso aviso-error" role="alert">{mensaje}</p>
+          <p className="tenue">Detalle técnico: {detalle}</p>
+        </div>
+      </main>
+    );
+  }
   const sel = q.nuevo ? null : pedidos.find((p) => p.id === q.id) ?? pedidos[0] ?? null;
   const demo = modoDemo();
   const cuenta = (e: Estado) => pedidos.filter((p) => p.estado === e).length;

@@ -42,5 +42,6 @@ export async function accionReleer(f: FormData) {
   const id = String(f.get("id"));
   await releer(id);
   revalidatePath("/");
-  redirect(`/?id=${id}`);
+  redirect(`/?id=${id}&msg=${encodeURIComponent("Email leído de nuevo.")}`);
 }
+

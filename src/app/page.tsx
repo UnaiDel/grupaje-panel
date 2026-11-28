@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { accionEnviar, accionGuardar, accionNuevoPedido, accionReleer } from "./acciones";
 import { BotonEnviar } from "./BotonEnviar";
+import { Cargando } from "./Cargando";
 import { colaboradoras, configCubicaje, modoDemo } from "@/lib/config";
 import { calcularCubicaje, fmt } from "@/lib/cubicaje";
-import { almacen } from "@/lib/store";
+import { almacen, explicarErrorAlmacen } from "@/lib/store";
 import type { Estado, Pedido, Punto } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +36,22 @@ export default async function Panel({
   searchParams: Promise<{ id?: string; nuevo?: string; msg?: string; err?: string }>;
 }) {
   const q = await searchParams;
-  const pedidos = await almacen().listar();
+  let pedidos: Pedido[];
+  try {
+    pedidos = await almacen().listar();
+  } catch (e) {
+    console.error("listar pedidos", e);
+    const { mensaje, detalle } = explicarErrorAlmacen(e);
+    return (
+      <main className="contenedor" style={{ paddingTop: 40 }}>
+        <div className="tarjeta">
+          <h1>No se pueden cargar los pedidos</h1>
+          <p className="aviso aviso-error" role="alert">{mensaje}</p>
+          <p className="tenue">Detalle técnico: {detalle}</p>
+        </div>
+      </main>
+    );
+  }
   const sel = q.nuevo ? null : pedidos.find((p) => p.id === q.id) ?? pedidos[0] ?? null;
   const demo = modoDemo();
   const cuenta = (e: Estado) => pedidos.filter((p) => p.estado === e).length;
@@ -102,6 +118,7 @@ function NuevoPedido() {
       <textarea id="texto" name="texto" rows={12} required />
       <div className="botones">
         <button type="submit" className="boton boton-primario">Leer pedido</button>
+        <Cargando modo="leer" />
       </div>
     </form>
   );
@@ -143,6 +160,7 @@ function Detalle({ p }: { p: Pedido }) {
           <form action={accionReleer} className="en-linea">
             <input type="hidden" name="id" value={p.id} />
             <button className="boton boton-secundario">Volver a leer</button>
+            <Cargando modo="leer" />
           </form>
         </div>
       )}
@@ -163,7 +181,7 @@ function Detalle({ p }: { p: Pedido }) {
       )}
 
       {p.datos && (
-        <form className="tarjeta orden">
+        <form action={accionGuardar} className="tarjeta orden">
           <input type="hidden" name="id" value={p.id} />
           <div className="orden-cabecera">
             <h2>Orden para la colaboradora</h2>
@@ -187,8 +205,9 @@ function Detalle({ p }: { p: Pedido }) {
           ) : (
             <div className="botones">
               <BotonEnviar accion={accionEnviar} />
-              <button type="submit" formAction={accionGuardar} className="boton boton-secundario">Guardar cambios</button>
-              <button type="submit" formAction={accionReleer} className="boton boton-secundario">Volver a leer el email</button>
+              <button type="submit" data-modo="guardar" formAction={accionGuardar} className="boton boton-secundario">Guardar cambios</button>
+              <button type="submit" data-modo="leer" formAction={accionReleer} className="boton boton-secundario">Volver a leer el email</button>
+              <Cargando />
             </div>
           )}
         </form>

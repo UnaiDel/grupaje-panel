@@ -89,3 +89,28 @@ input[readonly], textarea[readonly] { background: #f4f5f7; }
 
 .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .login-form { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
+
+/* Pantalla de carga: un camión en marcha */
+.cargando { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(22, 24, 29, .35); backdrop-filter: blur(2px); animation: aparecer .2s ease-out; }
+.cargando-caja { background: var(--tarjeta); border-radius: 16px; padding: 28px 32px 22px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .2); }
+.escena { position: relative; height: 96px; overflow: hidden; }
+.camion { position: absolute; left: 50%; bottom: 14px; margin-left: -80px; animation: traqueteo .35s ease-in-out infinite alternate; }
+.pales rect { animation: botar .7s ease-in-out infinite alternate; transform-box: fill-box; }
+.pales rect:nth-child(2) { animation-delay: .15s; }
+.pales rect:nth-child(3) { animation-delay: .3s; }
+.carretera { position: absolute; left: 0; right: 0; bottom: 6px; height: 4px; background: repeating-linear-gradient(90deg, #c4c8d0 0 22px, transparent 22px 40px); background-size: 40px 4px; animation: carretera .5s linear infinite; }
+.humo { position: absolute; left: 50%; margin-left: -96px; bottom: 26px; }
+.humo span { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #c4c8d0; opacity: 0; animation: humo 1.2s ease-out infinite; }
+.humo span:nth-child(2) { animation-delay: .4s; }
+.humo span:nth-child(3) { animation-delay: .8s; }
+.cargando-frase { margin: 14px 0 0; font-weight: 600; min-height: 1.5em; }
+
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes traqueteo { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes botar { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes carretera { from { background-position: 0 0; } to { background-position: -40px 0; } }
+@keyframes humo { 0% { opacity: .7; transform: translate(0, 0) scale(.6); } 100% { opacity: 0; transform: translate(-28px, -14px) scale(1.6); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .camion, .pales rect, .carretera, .humo span { animation: none; }
+}

@@ -7,6 +7,7 @@ export function BotonEnviar({ accion }: { accion: (f: FormData) => void }) {
   return (
     <button
       type="submit"
+      data-modo="enviar"
       formAction={accion}
       className="boton boton-primario"
       disabled={pending}
@@ -16,7 +17,7 @@ export function BotonEnviar({ accion }: { accion: (f: FormData) => void }) {
         if (!window.confirm(`¿Enviar la orden a ${destino}?`)) e.preventDefault();
       }}
     >
-      {pending ? "Enviando…" : "Aprobar y enviar"}
+      Aprobar y enviar
     </button>
   );
 }

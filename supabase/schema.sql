@@ -28,3 +28,8 @@ create or replace function siguiente_id_pedido() returns text
 language sql as $$
   select 'P-' || lpad(nextval('pedidos_seq')::text, 4, '0');
 $$;
+
+-- Permisos para la clave secreta (service_role) que usa la web.
+grant select, insert, update, delete on public.pedidos to service_role;
+grant usage, select on sequence public.pedidos_seq to service_role;
+grant execute on function public.siguiente_id_pedido() to service_role;

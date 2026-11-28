@@ -1,0 +1,69 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { z } from "zod";
+import type { DatosPedido } from "./types";
+
+const PuntoSchema = z.object({
+  lugar: z.string().nullable().describe("Población (y provincia si viene). null si no aparece."),
+  direccion: z.string().nullable().describe("Calle, polígono, nave... tal cual venga. null si no aparece."),
+  fecha: z.string().nullable().describe("Día tal como lo dice el email, p. ej. 'lunes 30/11'. null si no aparece."),
+  franja: z.string().nullable().describe("Horario, p. ej. '08:00-13:00'. null si no aparece."),
+  contacto: z.string().nullable().describe("Persona o teléfono de contacto en ese punto. null si no aparece."),
+});
+
+const PedidoSchema = z.object({
+  cliente: z.string().nullable().describe("Empresa o persona que hace el pedido."),
+  recogida: PuntoSchema,
+  entrega: PuntoSchema,
+  palets: z
+    .array(
+      z.object({
+        cantidad: z.number().describe("Número de palés iguales en esta línea."),
+        largoCm: z.number().describe("Largo en centímetros (0 si no aparece)."),
+        anchoCm: z.number().describe("Ancho en centímetros (0 si no aparece)."),
+        altoCm: z.number().describe("Alto en centímetros (0 si no aparece)."),
+        pesoKg: z.number().nullable().describe("Peso de CADA palé en kg. Si el email da el total, divídelo. null si no aparece."),
+      }),
+    )
+    .describe("Una línea por cada grupo de palés con las mismas medidas."),
+  observaciones: z.string().nullable().describe("Cualquier otra indicación útil (mercancía, plataforma, cita previa...)."),
+});
+
+const SISTEMA = `Lees emails de pedidos de grupaje (transporte de palés compartido) en español y extraes los datos.
+Reglas:
+- Copia solo lo que diga el email. Si un dato no aparece, usa null (o 0 en medidas); nunca lo inventes.
+- Convierte medidas a centímetros: "1,20 x 0,80" son 120 x 80; "1,50 de alto" son 150.
+- El peso va por palé: si el email da un peso total para varios palés iguales, divídelo entre el número de palés.
+- Las abreviaturas habituales: Donosti = Donostia, Bilbo = Bilbao, Gasteiz = Vitoria-Gasteiz.`;
+
+export class ErrorExtraccion extends Error {}
+
+export async function extraerPedido(email: { de: string; asunto: string; texto: string }): Promise<DatosPedido> {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new ErrorExtraccion("Falta ANTHROPIC_API_KEY: no se puede leer el email automáticamente.");
+  }
+  const client = new Anthropic();
+
+  const respuesta = await client.beta.messages.parse({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: betaZodOutputFormat(PedidoSchema) },
+    system: SISTEMA,
+    messages: [
+      {
+        role: "user",
+        content: `<email>\nDe: ${email.de}\nAsunto: ${email.asunto}\n\n${email.texto}\n</email>`,
+      },
+    ],
+  });
+
+  if (respuesta.stop_reason === "refusal") {
+    throw new ErrorExtraccion("Claude no ha procesado este email. Revísalo a mano.");
+  }
+  if (respuesta.stop_reason === "max_tokens" || !respuesta.parsed_output) {
+    throw new ErrorExtraccion("No se ha podido leer el pedido de este email.");
+  }
+  return respuesta.parsed_output;
+}

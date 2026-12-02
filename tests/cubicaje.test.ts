@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calcularCubicaje } from "@/lib/cubicaje";
-import { datosQueFaltan, generarOrden } from "@/lib/orden";
+import { avisosDe, datosQueFaltan, generarOrden } from "@/lib/orden";
 import type { ConfigCubicaje, DatosPedido } from "@/lib/types";
 
 const cfg: ConfigCubicaje = { largoCm: 120, anchoCm: 80, altoCm: 60, factorKgM3: 333 };
@@ -86,5 +86,25 @@ describe("generarOrden", () => {
     expect(o.texto).toContain("2 palé(s) de 120x100x150 cm, 220 kg/palé (fuera de medida)");
     expect(o.texto).toContain("Total: 2 palé(s) · 440 kg · 3,60 m³");
     expect(o.texto.endsWith("Ref.: P-0001\nGracias,\nUnai")).toBe(true);
+  });
+});
+
+describe("avisos internos", () => {
+  it("no aparecen en la orden para la colaboradora", () => {
+    const d: DatosPedido = {
+      ...base,
+      observaciones: "Cita previa con el almacén",
+      avisos: ["El asunto dice 'Austria Ceuta' pero el cuerpo dice 'Málaga'; confirmar destino."],
+    };
+    const o = generarOrden("P-0002", d, cfg, "Unai");
+    expect(o.texto).toContain("OBSERVACIONES\nCita previa con el almacén");
+    expect(o.texto).not.toContain("Austria");
+    expect(o.texto).not.toContain("confirmar destino");
+  });
+
+  it("avisosDe ignora vacíos y pedidos antiguos sin avisos", () => {
+    expect(avisosDe(base)).toEqual([]);
+    expect(avisosDe(null)).toEqual([]);
+    expect(avisosDe({ ...base, avisos: ["  ", "Revisar fecha"] })).toEqual(["Revisar fecha"]);
   });
 });

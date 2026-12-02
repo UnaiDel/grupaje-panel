@@ -20,7 +20,10 @@ export type DatosPedido = {
   recogida: Punto;
   entrega: Punto;
   palets: Palet[];
+  /** Indicaciones del cliente para el transportista. Van en la orden. */
   observaciones: string | null;
+  /** Avisos internos para Unai (contradicciones, dudas). NUNCA van en la orden. */
+  avisos?: string[];
 };
 
 export type Estado = "pendiente" | "faltan_datos" | "enviado" | "error";

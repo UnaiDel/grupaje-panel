@@ -1,6 +1,11 @@
 import { calcularCubicaje, fmt } from "./cubicaje";
 import type { ConfigCubicaje, DatosPedido, Punto } from "./types";
 
+/** Avisos internos del pedido (no van en la orden). */
+export function avisosDe(d: DatosPedido | null): string[] {
+  return (d?.avisos ?? []).map((a) => a.trim()).filter(Boolean);
+}
+
 /** Lista de datos imprescindibles que no vienen en el email. */
 export function datosQueFaltan(d: DatosPedido): string[] {
   const faltan: string[] = [];

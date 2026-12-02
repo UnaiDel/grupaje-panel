@@ -2,6 +2,7 @@ import { colaboradoras } from "./config";
 import { construirPedido, type EmailEntrante } from "./construir";
 import { ErrorExtraccion, extraerPedido } from "./extraer";
 import { enviarEmail } from "./mailer";
+import { avisosDe } from "./orden";
 import { almacen } from "./store";
 import type { DatosPedido, Pedido } from "./types";
 
@@ -49,7 +50,7 @@ export async function guardarOrden(id: string, cambios: { asunto: string; texto:
 /** Solo se llama desde el botón "Aprobar y enviar". */
 export async function aprobarYEnviar(
   id: string,
-  cambios: { asunto: string; texto: string; colaboradora: number },
+  cambios: { asunto: string; texto: string; colaboradora: number; avisosRevisados?: boolean },
 ): Promise<{ ok: boolean; mensaje: string }> {
   const db = almacen();
   const p = await db.obtener(id);
@@ -57,6 +58,10 @@ export async function aprobarYEnviar(
   if (p.estado === "enviado") return { ok: false, mensaje: "Este pedido ya se envió." };
   const destino = colaboradoras()[cambios.colaboradora];
   if (!destino) return { ok: false, mensaje: "Elige una colaboradora." };
+  if (avisosDe(p.datos).length > 0 && !cambios.avisosRevisados) {
+    await db.guardar({ ...p, ordenAsunto: cambios.asunto, ordenTexto: cambios.texto, colaboradora: cambios.colaboradora });
+    return { ok: false, mensaje: "Este pedido tiene avisos sin revisar. Confírmalos con el cliente y marca la casilla antes de enviar." };
+  }
 
   const r = await enviarEmail({ para: destino.email, asunto: cambios.asunto, texto: cambios.texto });
   if (!r.ok) {

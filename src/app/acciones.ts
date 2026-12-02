@@ -9,6 +9,7 @@ function cambios(f: FormData) {
     asunto: String(f.get("asunto") ?? ""),
     texto: String(f.get("texto") ?? ""),
     colaboradora: Number(f.get("colaboradora") ?? 0),
+    avisosRevisados: f.get("avisos_revisados") === "si",
   };
 }
 

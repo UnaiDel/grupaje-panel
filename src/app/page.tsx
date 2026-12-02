@@ -4,6 +4,7 @@ import { BotonEnviar } from "./BotonEnviar";
 import { Cargando } from "./Cargando";
 import { colaboradoras, configCubicaje, modoDemo } from "@/lib/config";
 import { calcularCubicaje, fmt } from "@/lib/cubicaje";
+import { avisosDe } from "@/lib/orden";
 import { almacen, explicarErrorAlmacen } from "@/lib/store";
 import type { Estado, Pedido, Punto } from "@/lib/types";
 
@@ -170,6 +171,15 @@ function Detalle({ p }: { p: Pedido }) {
         </div>
       )}
 
+      {avisosDe(p.datos).length > 0 && !enviado && (
+        <div className="aviso aviso-atencion" role="status">
+          <b>Revisa antes de enviar</b> (esto no va en la orden):
+          <ul>
+            {avisosDe(p.datos).map((a, i) => <li key={i}>{a}</li>)}
+          </ul>
+        </div>
+      )}
+
       {p.datos && (
         <>
           <div className="dos-columnas">
@@ -203,12 +213,20 @@ function Detalle({ p }: { p: Pedido }) {
           {enviado ? (
             <p className="aviso aviso-ok">Enviada el {fecha(p.enviadoEn!)} a {p.enviadoA}.</p>
           ) : (
+            <>
+            {avisosDe(p.datos).length > 0 && (
+              <label className="casilla">
+                <input type="checkbox" name="avisos_revisados" value="si" />
+                <span>He revisado los avisos de arriba (p. ej. confirmado el destino con el cliente)</span>
+              </label>
+            )}
             <div className="botones">
               <BotonEnviar accion={accionEnviar} />
               <button type="submit" data-modo="guardar" formAction={accionGuardar} className="boton boton-secundario">Guardar cambios</button>
               <button type="submit" data-modo="leer" formAction={accionReleer} className="boton boton-secundario">Volver a leer el email</button>
               <Cargando />
             </div>
+            </>
           )}
         </form>
       )}

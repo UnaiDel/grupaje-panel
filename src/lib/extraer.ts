@@ -35,7 +35,7 @@ const PedidoSchema = z.object({
   avisos: z
     .array(z.string())
     .describe(
-      "Avisos internos para quien revisa el pedido, nunca para el transportista: contradicciones (p. ej. el asunto y el cuerpo dan destinos distintos), datos dudosos o ambiguos. Frases cortas. Lista vacía si todo cuadra.",
+      "Avisos internos para quien revisa, nunca para el transportista. SOLO problemas que podrían hacer que la carga vaya mal: contradicciones (p. ej. asunto y cuerpo con destinos distintos) o un lugar tan vago que no se puede planificar (solo un país). Máximo 3, frases cortas. Lista vacía si no hay nada de eso, que es lo normal.",
     ),
 });
 
@@ -45,6 +45,7 @@ Reglas:
 - Convierte medidas a centímetros: "1,20 x 0,80" son 120 x 80; "1,50 de alto" son 150.
 - El peso va por palé: si el email da un peso total para varios palés iguales, divídelo entre el número de palés.
 - "observaciones" es para el transportista: solo indicaciones del cliente sobre la carga. Las dudas o contradicciones que veas (asunto vs. cuerpo, fechas imposibles, datos raros) van en "avisos", que solo ve quien revisa. Si hay contradicción, usa el dato del cuerpo del email y explícalo en "avisos".
+- En "avisos" NO pongas: falta de dirección exacta, días de la semana sin fecha ("lunes" es suficiente), pesos aproximados ("unos 220 kg" es normal), cliente sin nombre de empresa, ni ningún dato que falte (eso ya se detecta aparte). Ante la duda, no avises.
 - Las abreviaturas habituales: Donosti = Donostia, Bilbo = Bilbao, Gasteiz = Vitoria-Gasteiz.`;
 
 export class ErrorExtraccion extends Error {}

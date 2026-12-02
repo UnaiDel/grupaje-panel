@@ -61,13 +61,14 @@ function ejemplos(): Pedido[] {
     ),
     construirPedido(
       "P-0003",
-      { de: "logistica@cliente-a.example", asunto: "2 palés Donosti - Málaga", texto: "Hola Unai,\nnecesitamos mover 2 palés de Donosti a Málaga. Son de 120x100 y 1,50 de alto, unos 220 kg cada uno.\nRecogida el lunes por la mañana (8 a 13h). Entrega el jueves de 9 a 14h.\nGracias." },
+      { de: "logistica@cliente-a.example", asunto: "2 palés Donosti - Ceuta", texto: "Hola Unai,\nnecesitamos mover 2 palés de Donosti a Málaga. Son de 120x100 y 1,50 de alto, unos 220 kg cada uno.\nRecogida el lunes por la mañana (8 a 13h). Entrega el jueves de 9 a 14h.\nGracias." },
       {
         cliente: "Cliente A (ejemplo)",
         recogida: { lugar: "Donostia (Gipuzkoa)", direccion: null, fecha: "lunes", franja: "08:00-13:00", contacto: null },
         entrega: { lugar: "Málaga", direccion: null, fecha: "jueves", franja: "09:00-14:00", contacto: null },
         palets: [{ cantidad: 2, largoCm: 120, anchoCm: 100, altoCm: 150, pesoKg: 220 }],
         observaciones: null,
+        avisos: ["El asunto dice destino 'Ceuta' pero el cuerpo dice 'Málaga'; confirma el destino con el cliente."],
       },
       null,
       hace(20),

@@ -26,7 +26,17 @@ const PedidoSchema = z.object({
       }),
     )
     .describe("Una línea por cada grupo de palés con las mismas medidas."),
-  observaciones: z.string().nullable().describe("Cualquier otra indicación útil (mercancía, plataforma, cita previa...)."),
+  observaciones: z
+    .string()
+    .nullable()
+    .describe(
+      "Indicaciones del cliente útiles para el transportista (tipo de mercancía, plataforma, cita previa...). Solo lo que diga el email. NO pongas aquí dudas, contradicciones ni comentarios tuyos. null si no hay.",
+    ),
+  avisos: z
+    .array(z.string())
+    .describe(
+      "Avisos internos para quien revisa el pedido, nunca para el transportista: contradicciones (p. ej. el asunto y el cuerpo dan destinos distintos), datos dudosos o ambiguos. Frases cortas. Lista vacía si todo cuadra.",
+    ),
 });
 
 const SISTEMA = `Lees emails de pedidos de grupaje (transporte de palés compartido) en español y extraes los datos.
@@ -34,6 +44,7 @@ Reglas:
 - Copia solo lo que diga el email. Si un dato no aparece, usa null (o 0 en medidas); nunca lo inventes.
 - Convierte medidas a centímetros: "1,20 x 0,80" son 120 x 80; "1,50 de alto" son 150.
 - El peso va por palé: si el email da un peso total para varios palés iguales, divídelo entre el número de palés.
+- "observaciones" es para el transportista: solo indicaciones del cliente sobre la carga. Las dudas o contradicciones que veas (asunto vs. cuerpo, fechas imposibles, datos raros) van en "avisos", que solo ve quien revisa. Si hay contradicción, usa el dato del cuerpo del email y explícalo en "avisos".
 - Las abreviaturas habituales: Donosti = Donostia, Bilbo = Bilbao, Gasteiz = Vitoria-Gasteiz.`;
 
 export class ErrorExtraccion extends Error {}

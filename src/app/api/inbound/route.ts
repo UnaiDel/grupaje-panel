@@ -13,6 +13,9 @@ import { crearDesdeEmail } from "@/lib/pedidos";
  * Solo crea el pedido en el panel: nunca envía nada. Antes de gastar Claude pasa
  * un filtro (src/lib/filtro.ts); lo que no parece un pedido va a "Descartados".
  */
+// Leer el email con Claude puede tardar unos segundos.
+export const maxDuration = 60;
+
 export async function POST(req: NextRequest) {
   const secreto = process.env.INBOUND_SECRET;
   const clave = req.nextUrl.searchParams.get("clave") ?? req.headers.get("x-clave") ?? "";

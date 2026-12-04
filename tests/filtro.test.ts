@@ -57,4 +57,7 @@ describe("pedidos escuetos", () => {
   it("una frase cualquiera con 'de X a Y' no basta", () => {
     expect(filtrarEmail({ de: "a@b.com", asunto: "Viaje", texto: "Volvemos de Madrid a Bilbao el domingo" }, sin).pasa).toBe(false);
   });
+  it("deja pasar 'Paquete urgente Donosti, Murcia salida de 3:00 a 4:00 llegada ocho'", () => {
+    expect(filtrarEmail({ de: "cliente@empresa.es", asunto: "Urgente 2", texto: "Paquete urgente Donosti, Murcia salida de 3:00 a 4:00 llegada ocho" }, sin).pasa).toBe(true);
+  });
 });

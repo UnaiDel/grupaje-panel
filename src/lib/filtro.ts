@@ -46,8 +46,9 @@ const RESPUESTA_AUTO = /^(re:\s*)?(respuesta autom[aá]tica|fuera de la oficina|
 /** Pistas de pedido de grupaje. Cada una suma un punto. */
 const PISTAS: { nombre: string; re: RegExp }[] = [
   { nombre: "palés o bultos", re: /\b(pal[eé]s?|palets?|pallets?|europal[eé]?s?|bultos?|paquetes?|cajas?|mercanc[ií]as?)/i },
-  { nombre: "recogida", re: /\b(recog(ida|er|emos)|cargar|carga en|salida desde|pick-?up)/i },
-  { nombre: "entrega", re: /\b(entreg(a|ar|amos)|descarga(r)?|destino|delivery)/i },
+  { nombre: "recogida", re: /\b(recog(ida|er|emos)|cargar|carga en|salida|sale|pick-?up)/i },
+  { nombre: "entrega", re: /\b(entreg(a|ar|amos)|descarga(r)?|destino|llegada|llega|delivery)/i },
+  { nombre: "horario", re: /\b\d{1,2}[:h]\d{2}\b/i },
   { nombre: "peso", re: /\d\s*(kg|kgs|kilos?)/i },
   { nombre: "medidas", re: /\d+(?:[.,]\d+)?\s*(?:m|cm)?\s*[x×*]\s*\d+(?:[.,]\d+)?/i },
   // "de Donosti a Sevilla", "desde Irun hasta Burgos"
@@ -79,7 +80,7 @@ export function filtrarEmail(email: EmailEntrante, cfg: ConfigFiltro = configFil
       pasa: false,
       motivo: pistas.length
         ? `No parece un pedido: solo habla de ${pistas[0]}.`
-        : "No parece un pedido: no habla de palés, recogida, entrega, peso, medidas ni ruta.",
+        : "No parece un pedido: no habla de palés, recogida, entrega, horario, peso, medidas ni ruta.",
     };
   }
   return { pasa: true, motivo: `Parece un pedido (${pistas.join(", ")}).` };

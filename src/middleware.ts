@@ -16,6 +16,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // /api/inbound tiene su propia clave; /login tiene que verse sin sesión.
-  matcher: ["/((?!login|api/inbound|_next/static|_next/image|favicon.ico).*)"],
+  // /api/inbound tiene su propia clave; /login tiene que verse sin sesión; /api/salud no da datos.
+  matcher: ["/((?!login|api/inbound|api/salud|_next/static|_next/image|favicon.ico).*)"],
 };

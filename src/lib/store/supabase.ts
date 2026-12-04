@@ -17,6 +17,7 @@ type Fila = {
   enviado_en: string | null;
   enviado_a: string | null;
   error: string | null;
+  peticion_enviada_en: string | null;
 };
 
 const aPedido = (f: Fila): Pedido => ({
@@ -34,6 +35,7 @@ const aPedido = (f: Fila): Pedido => ({
   enviadoEn: f.enviado_en,
   enviadoA: f.enviado_a,
   error: f.error,
+  peticionEnviadaEn: f.peticion_enviada_en ?? null,
 });
 
 const aFila = (p: Pedido): Fila => ({
@@ -51,6 +53,7 @@ const aFila = (p: Pedido): Fila => ({
   enviado_en: p.enviadoEn,
   enviado_a: p.enviadoA,
   error: p.error,
+  peticion_enviada_en: p.peticionEnviadaEn,
 });
 
 export class AlmacenSupabase implements Almacen {

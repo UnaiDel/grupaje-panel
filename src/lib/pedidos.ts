@@ -1,7 +1,7 @@
 import { colaboradoras } from "./config";
 import { construirPedido, type EmailEntrante } from "./construir";
 import { ErrorExtraccion, extraerPedido } from "./extraer";
-import { filtrarEmail } from "./filtro";
+import { direccion, filtrarEmail } from "./filtro";
 import { enviarEmail } from "./mailer";
 import { avisosDe } from "./orden";
 import { almacen } from "./store";
@@ -52,7 +52,7 @@ export async function releer(id: string): Promise<void> {
     error = e instanceof ErrorExtraccion ? e.message : "Error al leer el email. Prueba otra vez.";
   }
   const nuevo = construirPedido(p.id, { de: p.emailDe, asunto: p.emailAsunto, texto: p.emailTexto }, datos, error, p.creadoEn);
-  await db.guardar({ ...nuevo, colaboradora: p.colaboradora });
+  await db.guardar({ ...nuevo, colaboradora: p.colaboradora, peticionEnviadaEn: p.peticionEnviadaEn });
 }
 
 export async function guardarOrden(id: string, cambios: { asunto: string; texto: string; colaboradora: number }) {
@@ -93,4 +93,21 @@ export async function aprobarYEnviar(
     enviadoA: r.simulado ? `${destino.nombre} (simulado, sin SMTP)` : `${destino.nombre} <${destino.email}>`,
   });
   return { ok: true, mensaje: r.mensaje };
+}
+
+/** Solo se llama desde el botón "Enviar al cliente": le pide los datos que faltan. */
+export async function pedirDatosAlCliente(
+  id: string,
+  m: { asunto: string; texto: string },
+): Promise<{ ok: boolean; mensaje: string }> {
+  const db = almacen();
+  const p = await db.obtener(id);
+  if (!p) return { ok: false, mensaje: "No existe ese pedido." };
+  const para = direccion(p.emailDe);
+  if (!para.includes("@")) return { ok: false, mensaje: "Este pedido no tiene el email del cliente." };
+  if (!m.texto.trim()) return { ok: false, mensaje: "El email al cliente está vacío." };
+  const r = await enviarEmail({ para, asunto: m.asunto, texto: m.texto });
+  if (!r.ok) return r;
+  await db.guardar({ ...p, peticionEnviadaEn: new Date().toISOString() });
+  return { ok: true, mensaje: r.simulado ? r.mensaje : `Email enviado al cliente (${para}).` };
 }

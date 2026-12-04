@@ -65,3 +65,31 @@ export function generarOrden(
     texto: partes.join("\n\n"),
   };
 }
+
+/**
+ * Email para pedir al cliente los datos que faltan. Recuerda lo que ya sabemos
+ * para que el cliente solo tenga que completar lo que falta.
+ */
+export function generarPeticionDatos(
+  d: DatosPedido | null,
+  faltan: string[],
+  asuntoOriginal: string,
+  firma: string,
+): { asunto: string; texto: string } {
+  const asunto = /^re:/i.test(asuntoOriginal.trim())
+    ? asuntoOriginal.trim()
+    : `Re: ${asuntoOriginal.trim() || "Tu pedido de transporte"}`;
+
+  const sabemos: string[] = [];
+  if (d?.recogida.lugar) sabemos.push(`- Recogida: ${[d.recogida.lugar, d.recogida.fecha, d.recogida.franja].filter(Boolean).join(", ")}`);
+  if (d?.entrega.lugar) sabemos.push(`- Entrega: ${[d.entrega.lugar, d.entrega.fecha, d.entrega.franja].filter(Boolean).join(", ")}`);
+  const totalPalets = d?.palets.reduce((s, p) => s + (p.cantidad || 0), 0) ?? 0;
+  if (totalPalets > 0) sabemos.push(`- ${totalPalets} palé(s)`);
+
+  const partes = ["Hola,", "Gracias por tu pedido. Para poder organizar el transporte nos falta:"];
+  partes.push(faltan.map((f) => `- ${f.charAt(0).toUpperCase()}${f.slice(1)}`).join("\n"));
+  if (sabemos.length) partes.push(["Lo que tenemos hasta ahora:", ...sabemos].join("\n"));
+  partes.push("¿Nos lo puedes indicar respondiendo a este email?");
+  partes.push(`Gracias,\n${firma}`);
+  return { asunto, texto: partes.join("\n\n") };
+}

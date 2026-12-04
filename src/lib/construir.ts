@@ -28,5 +28,6 @@ export function construirPedido(
     enviadoEn: null,
     enviadoA: null,
     error,
+    peticionEnviadaEn: null,
   };
 }

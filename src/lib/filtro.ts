@@ -45,12 +45,14 @@ const RESPUESTA_AUTO = /^(re:\s*)?(respuesta autom[aá]tica|fuera de la oficina|
 
 /** Pistas de pedido de grupaje. Cada una suma un punto. */
 const PISTAS: { nombre: string; re: RegExp }[] = [
-  { nombre: "palés", re: /\b(pal[eé]s?|palets?|pallets?|europal[eé]?s?|bultos?)/i },
+  { nombre: "palés o bultos", re: /\b(pal[eé]s?|palets?|pallets?|europal[eé]?s?|bultos?|paquetes?|cajas?|mercanc[ií]as?)/i },
   { nombre: "recogida", re: /\b(recog(ida|er|emos)|cargar|carga en|salida desde|pick-?up)/i },
   { nombre: "entrega", re: /\b(entreg(a|ar|amos)|descarga(r)?|destino|delivery)/i },
   { nombre: "peso", re: /\d\s*(kg|kgs|kilos?)/i },
-  { nombre: "medidas", re: /\d{2,3}\s*[x×*]\s*\d{2,3}/i },
-  { nombre: "transporte", re: /\b(grupaje|transporte|portes?|cami[oó]n|env[ií]o|mercanc[ií]a)/i },
+  { nombre: "medidas", re: /\d+(?:[.,]\d+)?\s*(?:m|cm)?\s*[x×*]\s*\d+(?:[.,]\d+)?/i },
+  // "de Donosti a Sevilla", "desde Irun hasta Burgos"
+  { nombre: "ruta", re: /\b(?:de|desde)\s+[A-ZÁÉÍÓÚÑ][\wáéíóúñ-]+(?:\s+[A-ZÁÉÍÓÚÑ][\wáéíóúñ-]+)?\s+(?:a|hasta|para)\s+[A-ZÁÉÍÓÚÑ]/ },
+  { nombre: "transporte", re: /\b(grupaje|transporte|portes?|cami[oó]n|env[ií]o)/i },
 ];
 
 export function filtrarEmail(email: EmailEntrante, cfg: ConfigFiltro = configFiltro()): ResultadoFiltro {
@@ -77,7 +79,7 @@ export function filtrarEmail(email: EmailEntrante, cfg: ConfigFiltro = configFil
       pasa: false,
       motivo: pistas.length
         ? `No parece un pedido: solo habla de ${pistas[0]}.`
-        : "No parece un pedido: no habla de palés, recogida, entrega, peso ni medidas.",
+        : "No parece un pedido: no habla de palés, recogida, entrega, peso, medidas ni ruta.",
     };
   }
   return { pasa: true, motivo: `Parece un pedido (${pistas.join(", ")}).` };

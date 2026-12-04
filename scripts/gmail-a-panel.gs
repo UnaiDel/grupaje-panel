@@ -16,17 +16,23 @@
  */
 
 const ETIQUETA = "Panel grupaje";
+const MAX_VISTOS = 1000;
 
 function instalar() {
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger("revisar").timeBased().everyMinutes(5).create();
   const props = PropertiesService.getScriptProperties();
   // Solo los emails que lleguen a partir de ahora (no importa el correo antiguo).
-  if (!props.getProperty("ULTIMO")) props.setProperty("ULTIMO", String(Date.now()));
+  if (!props.getProperty("DESDE")) props.setProperty("DESDE", props.getProperty("ULTIMO") || String(Date.now()));
   GmailApp.getUserLabelByName(ETIQUETA) || GmailApp.createLabel(ETIQUETA);
   revisar();
 }
 
+/**
+ * Busca en la bandeja de los 2 últimos días los emails que aún no se han mandado
+ * al panel. Se guarda la lista de los ya mandados (no una hora), así un email que
+ * Gmail tarde en indexar no se pierde: entra en la siguiente vuelta.
+ */
 function revisar() {
   const props = PropertiesService.getScriptProperties();
   const url = (props.getProperty("PANEL_URL") || "").replace(/\/$/, "");
@@ -36,19 +42,28 @@ function revisar() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return; // ya hay otra ejecución en marcha
   try {
-    const ultimo = Number(props.getProperty("ULTIMO") || Date.now());
     const yo = Session.getActiveUser().getEmail().toLowerCase();
     const etiqueta = GmailApp.getUserLabelByName(ETIQUETA) || GmailApp.createLabel(ETIQUETA);
-    const desde = Math.floor(ultimo / 1000) - 60;
-    const hilos = GmailApp.search(`in:inbox after:${desde}`, 0, 50);
+    const hilos = GmailApp.search("in:inbox newer_than:2d", 0, 100);
+    const todos = [];
+    hilos.forEach((h) => h.getMessages().forEach((m) => todos.push({ m, h })));
 
-    const mensajes = [];
-    hilos.forEach((h) => h.getMessages().forEach((m) => {
-      if (m.getDate().getTime() > ultimo && !m.getFrom().toLowerCase().includes(yo)) mensajes.push({ m, h });
-    }));
-    mensajes.sort((a, b) => a.m.getDate() - b.m.getDate());
+    // Paso de la versión anterior (que guardaba ULTIMO): lo anterior a esa hora ya se mandó.
+    if (!props.getProperty("DESDE")) props.setProperty("DESDE", props.getProperty("ULTIMO") || String(Date.now()));
+    const desde = Number(props.getProperty("DESDE"));
+    let vistos = JSON.parse(props.getProperty("VISTOS") || "null");
+    if (!vistos) {
+      const ultimo = Number(props.getProperty("ULTIMO") || desde);
+      vistos = todos.filter(({ m }) => m.getDate().getTime() <= ultimo).map(({ m }) => m.getId());
+    }
+    const ya = new Set(vistos);
+    const guardar = () => props.setProperty("VISTOS", JSON.stringify(vistos.slice(-MAX_VISTOS)));
 
-    for (const { m, h } of mensajes) {
+    const pendientes = todos
+      .filter(({ m }) => !ya.has(m.getId()) && m.getDate().getTime() > desde && !m.getFrom().toLowerCase().includes(yo))
+      .sort((a, b) => a.m.getDate() - b.m.getDate());
+
+    for (const { m, h } of pendientes) {
       const r = UrlFetchApp.fetch(`${url}/api/inbound?clave=${encodeURIComponent(clave)}`, {
         method: "post",
         contentType: "application/json",
@@ -62,12 +77,14 @@ function revisar() {
       if (r.getResponseCode() >= 300) {
         // Se reintenta en la próxima ejecución.
         console.error(`Panel respondió ${r.getResponseCode()}: ${r.getContentText().slice(0, 200)}`);
-        return;
+        break;
       }
       const res = JSON.parse(r.getContentText());
       if (res.estado !== "descartado") h.addLabel(etiqueta);
-      props.setProperty("ULTIMO", String(m.getDate().getTime()));
+      vistos.push(m.getId());
+      ya.add(m.getId());
     }
+    guardar();
   } finally {
     lock.releaseLock();
   }

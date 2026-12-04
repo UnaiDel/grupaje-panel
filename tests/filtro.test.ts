@@ -48,3 +48,13 @@ describe("acentos", () => {
     expect(filtrarEmail({ de: "a@b.com", asunto: "", texto: "Un palé, recogida mañana" }, sin).pasa).toBe(true);
   });
 });
+
+describe("pedidos escuetos", () => {
+  it("deja pasar un paquete con medidas y ruta", () => {
+    const r = filtrarEmail({ de: "a@b.com", asunto: "Para que te urgente", texto: "Paquete 3 × 3 × 4 de Donosti a Sevilla" }, sin);
+    expect(r.pasa).toBe(true);
+  });
+  it("una frase cualquiera con 'de X a Y' no basta", () => {
+    expect(filtrarEmail({ de: "a@b.com", asunto: "Viaje", texto: "Volvemos de Madrid a Bilbao el domingo" }, sin).pasa).toBe(false);
+  });
+});

@@ -15,6 +15,7 @@ const ETIQUETA: Record<Estado, string> = {
   faltan_datos: "Faltan datos",
   enviado: "Enviada",
   error: "No se pudo leer",
+  descartado: "Descartado",
 };
 
 function Estado({ estado }: { estado: Estado }) {
@@ -56,6 +57,19 @@ export default async function Panel({
   const sel = q.nuevo ? null : pedidos.find((p) => p.id === q.id) ?? pedidos[0] ?? null;
   const demo = modoDemo();
   const cuenta = (e: Estado) => pedidos.filter((p) => p.estado === e).length;
+  const activos = pedidos.filter((p) => p.estado !== "descartado");
+  const descartados = pedidos.filter((p) => p.estado === "descartado");
+  const fila = (p: Pedido) => (
+    <Link key={p.id} href={`/?id=${p.id}`} className={`fila${sel?.id === p.id ? " fila-activa" : ""}`}>
+      <span className="fila-arriba">
+        <span className="fila-ruta">{ruta(p)}</span>
+        <Estado estado={p.estado} />
+      </span>
+      <span className="tenue">
+        {p.id} · {p.datos?.cliente ?? p.emailDe} · {fecha(p.creadoEn)}
+      </span>
+    </Link>
+  );
 
   return (
     <div className="app">
@@ -82,18 +96,17 @@ export default async function Panel({
 
       <main className="contenedor columnas">
         <nav aria-label="Pedidos" className="tarjeta bandeja">
-          {pedidos.length === 0 && <p className="vacio">Aún no hay pedidos.</p>}
-          {pedidos.map((p) => (
-            <Link key={p.id} href={`/?id=${p.id}`} className={`fila${sel?.id === p.id ? " fila-activa" : ""}`}>
-              <span className="fila-arriba">
-                <span className="fila-ruta">{ruta(p)}</span>
-                <Estado estado={p.estado} />
-              </span>
-              <span className="tenue">
-                {p.id} · {p.datos?.cliente ?? p.emailDe} · {fecha(p.creadoEn)}
-              </span>
-            </Link>
-          ))}
+          {activos.length === 0 && <p className="vacio">Aún no hay pedidos.</p>}
+          {activos.map(fila)}
+          {descartados.length > 0 && (
+            <details className="descartados" open={sel?.estado === "descartado"}>
+              <summary>
+                Descartados por el filtro ({descartados.length})
+                <span className="tenue"> · spam y emails que no son pedidos</span>
+              </summary>
+              {descartados.map(fila)}
+            </details>
+          )}
         </nav>
 
         <section className="detalle">
@@ -155,7 +168,17 @@ function Detalle({ p }: { p: Pedido }) {
         <Estado estado={p.estado} />
       </div>
 
-      {p.error && (
+      {p.estado === "descartado" && (
+        <div className="aviso aviso-atencion" role="status">
+          <b>El filtro lo ha descartado:</b> {p.error} No se ha gastado Claude en leerlo.
+          <form action={accionReleer} className="en-linea">
+            <input type="hidden" name="id" value={p.id} />
+            <button className="boton boton-secundario" data-modo="leer">Sí es un pedido, leerlo</button>
+            <Cargando modo="leer" />
+          </form>
+        </div>
+      )}
+      {p.error && p.estado !== "descartado" && (
         <div className="aviso aviso-error" role="alert">
           {p.error}
           <form action={accionReleer} className="en-linea">

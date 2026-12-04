@@ -1,6 +1,7 @@
 import { colaboradoras } from "./config";
 import { construirPedido, type EmailEntrante } from "./construir";
 import { ErrorExtraccion, extraerPedido } from "./extraer";
+import { filtrarEmail } from "./filtro";
 import { enviarEmail } from "./mailer";
 import { avisosDe } from "./orden";
 import { almacen } from "./store";
@@ -8,9 +9,23 @@ import type { DatosPedido, Pedido } from "./types";
 
 export type { EmailEntrante };
 
-/** Lee el email con Claude y guarda el pedido. Nunca envía nada. */
-export async function crearDesdeEmail(email: EmailEntrante): Promise<Pedido> {
+/**
+ * Lee el email con Claude y guarda el pedido. Nunca envía nada.
+ * Con `filtrar` (emails que llegan solos por el buzón) primero pasa el filtro de
+ * spam y emails que no son pedidos; si no lo pasa, se guarda como "descartado"
+ * sin llamar a Claude. Lo pegado a mano en el panel no se filtra.
+ */
+export async function crearDesdeEmail(email: EmailEntrante, opciones: { filtrar?: boolean } = {}): Promise<Pedido> {
   const db = almacen();
+  if (opciones.filtrar) {
+    const f = filtrarEmail(email);
+    if (!f.pasa) {
+      const id = await db.siguienteId();
+      const pedido: Pedido = { ...construirPedido(id, email, null, f.motivo), estado: "descartado" };
+      await db.guardar(pedido);
+      return pedido;
+    }
+  }
   const id = await db.siguienteId();
   let datos: DatosPedido | null = null;
   let error: string | null = null;

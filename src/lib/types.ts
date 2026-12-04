@@ -26,7 +26,8 @@ export type DatosPedido = {
   avisos?: string[];
 };
 
-export type Estado = "pendiente" | "faltan_datos" | "enviado" | "error";
+/** descartado: el filtro previo dijo que no parece un pedido (no se llamó a Claude). */
+export type Estado = "pendiente" | "faltan_datos" | "enviado" | "error" | "descartado";
 
 export type Pedido = {
   id: string;

@@ -8,6 +8,12 @@ export interface Almacen {
   obtener(id: string): Promise<Pedido | null>;
   siguienteId(): Promise<string>;
   guardar(p: Pedido): Promise<void>;
+  /** Ajustes guardados (p. ej. la conexión con Outlook). */
+  leerAjuste<T>(clave: string): Promise<T | null>;
+  /** null borra el ajuste. */
+  guardarAjuste(clave: string, valor: unknown): Promise<void>;
+  /** Marca un email del buzón como ya procesado. Devuelve false si ya lo estaba. */
+  marcarProcesado(idExterno: string): Promise<boolean>;
 }
 
 // En globalThis para que el modo demo no pierda los pedidos entre recargas de Next.

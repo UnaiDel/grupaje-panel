@@ -121,3 +121,7 @@ input[readonly], textarea[readonly] { background: #f4f5f7; }
 @media (prefers-reduced-motion: reduce) {
   .camion, .pales rect, .carretera, .humo span { animation: none; }
 }
+
+.buzon { font-size: 13px; margin-top: 4px; color: var(--tenue); }
+.buzon .en-linea { margin-left: 10px; }
+.enlace { background: none; border: 0; padding: 0; font: inherit; color: var(--acento); text-decoration: underline; cursor: pointer; }

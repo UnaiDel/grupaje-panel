@@ -84,4 +84,27 @@ export class AlmacenSupabase implements Almacen {
     const { error } = await this.db.from("pedidos").upsert(aFila(p));
     if (error) throw error;
   }
+
+  async leerAjuste<T>(clave: string) {
+    const { data, error } = await this.db.from("ajustes").select("valor").eq("clave", clave).maybeSingle();
+    if (error) throw error;
+    return (data?.valor as T | undefined) ?? null;
+  }
+
+  async guardarAjuste(clave: string, valor: unknown) {
+    if (valor === null) {
+      const { error } = await this.db.from("ajustes").delete().eq("clave", clave);
+      if (error) throw error;
+      return;
+    }
+    const { error } = await this.db.from("ajustes").upsert({ clave, valor, actualizado_en: new Date().toISOString() });
+    if (error) throw error;
+  }
+
+  async marcarProcesado(idExterno: string) {
+    const { error } = await this.db.from("emails_procesados").insert({ id: idExterno });
+    if (!error) return true;
+    if (error.code === "23505") return false; // ya estaba
+    throw error;
+  }
 }

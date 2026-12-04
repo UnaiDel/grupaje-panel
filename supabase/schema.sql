@@ -29,7 +29,23 @@ language sql as $$
   select 'P-' || lpad(nextval('pedidos_seq')::text, 4, '0');
 $$;
 
+-- Ajustes (conexión con Outlook) y emails del buzón ya procesados.
+create table if not exists ajustes (
+  clave text primary key,
+  valor jsonb not null,
+  actualizado_en timestamptz not null default now()
+);
+alter table ajustes enable row level security;
+
+create table if not exists emails_procesados (
+  id text primary key,
+  procesado_en timestamptz not null default now()
+);
+alter table emails_procesados enable row level security;
+
 -- Permisos para la clave secreta (service_role) que usa la web.
 grant select, insert, update, delete on public.pedidos to service_role;
 grant usage, select on sequence public.pedidos_seq to service_role;
 grant execute on function public.siguiente_id_pedido() to service_role;
+grant select, insert, update, delete on public.ajustes to service_role;
+grant select, insert, update, delete on public.emails_procesados to service_role;

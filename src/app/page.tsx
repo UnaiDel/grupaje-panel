@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { accionEnviar, accionGuardar, accionNuevoPedido, accionReleer } from "./acciones";
+import { accionDesconectarOutlook, accionEnviar, accionGuardar, accionNuevoPedido, accionReleer, accionRevisarOutlook } from "./acciones";
 import { BotonEnviar } from "./BotonEnviar";
 import { Cargando } from "./Cargando";
 import { colaboradoras, configCubicaje, modoDemo } from "@/lib/config";
 import { calcularCubicaje, fmt } from "@/lib/cubicaje";
 import { avisosDe } from "@/lib/orden";
+import { leerEstado, outlookConfigurado } from "@/lib/outlook";
 import { almacen, explicarErrorAlmacen } from "@/lib/store";
 import type { Estado, Pedido, Punto } from "@/lib/types";
 
@@ -56,6 +57,16 @@ export default async function Panel({
   }
   const sel = q.nuevo ? null : pedidos.find((p) => p.id === q.id) ?? pedidos[0] ?? null;
   const demo = modoDemo();
+  let outlook: { cuenta: string } | null = null;
+  let outlookError = false;
+  if (outlookConfigurado()) {
+    try {
+      outlook = await leerEstado();
+    } catch (e) {
+      console.error("leer estado outlook", e);
+      outlookError = true;
+    }
+  }
   const cuenta = (e: Estado) => pedidos.filter((p) => p.estado === e).length;
   const activos = pedidos.filter((p) => p.estado !== "descartado");
   const descartados = pedidos.filter((p) => p.estado === "descartado");
@@ -82,6 +93,26 @@ export default async function Panel({
                 Modo demo: {demo.almacen && "los pedidos se borran al reiniciar"}
                 {demo.almacen && demo.envio && " · "}
                 {demo.envio && "no se envía ningún email"}
+              </div>
+            )}
+            {outlookConfigurado() && (
+              <div className="buzon">
+                {outlookError ? (
+                  <span className="falta">Outlook: falta ejecutar supabase/migraciones/003_outlook.sql en Supabase</span>
+                ) : outlook ? (
+                  <>
+                    <span>Buzón conectado: <b>{outlook.cuenta}</b></span>
+                    <form action={accionRevisarOutlook} className="en-linea">
+                      <button className="enlace" data-modo="leer">Revisar ahora</button>
+                      <Cargando modo="leer" />
+                    </form>
+                    <form action={accionDesconectarOutlook} className="en-linea">
+                      <button className="enlace">Desconectar</button>
+                    </form>
+                  </>
+                ) : (
+                  <a href="/api/outlook/conectar" className="enlace">Conectar Outlook</a>
+                )}
               </div>
             )}
           </div>

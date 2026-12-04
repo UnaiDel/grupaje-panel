@@ -28,6 +28,20 @@ export class AlmacenMemoria implements Almacen {
   async guardar(p: Pedido) {
     this.pedidos.set(p.id, p);
   }
+
+  private ajustes = new Map<string, unknown>();
+  private procesados = new Set<string>();
+  async leerAjuste<T>(clave: string) {
+    return (this.ajustes.get(clave) as T | undefined) ?? null;
+  }
+  async guardarAjuste(clave: string, valor: unknown) {
+    this.ajustes.set(clave, valor);
+  }
+  async marcarProcesado(idExterno: string) {
+    if (this.procesados.has(idExterno)) return false;
+    this.procesados.add(idExterno);
+    return true;
+  }
 }
 
 function ejemplos(): Pedido[] {

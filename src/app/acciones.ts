@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { desconectar, revisarBuzon } from "@/lib/outlook";
 import { aprobarYEnviar, crearDesdeEmail, guardarOrden, releer } from "@/lib/pedidos";
 
 function cambios(f: FormData) {
@@ -46,3 +47,22 @@ export async function accionReleer(f: FormData) {
   redirect(`/?id=${id}&msg=${encodeURIComponent("Email leído de nuevo.")}`);
 }
 
+
+export async function accionRevisarOutlook() {
+  let destino: string;
+  try {
+    const n = await revisarBuzon();
+    destino = `/?msg=${encodeURIComponent(n ? `${n} email(s) nuevo(s) del buzón.` : "No hay emails nuevos en el buzón.")}`;
+  } catch (e) {
+    console.error("revisar outlook", e);
+    destino = `/?err=${encodeURIComponent("No se pudo revisar Outlook. Prueba a desconectarlo y conectarlo otra vez.")}`;
+  }
+  revalidatePath("/");
+  redirect(destino);
+}
+
+export async function accionDesconectarOutlook() {
+  await desconectar();
+  revalidatePath("/");
+  redirect(`/?msg=${encodeURIComponent("Outlook desconectado. Ya no entran emails del buzón.")}`)
+}

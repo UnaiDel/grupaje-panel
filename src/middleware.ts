@@ -16,6 +16,7 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // /api/inbound tiene su propia clave; /login tiene que verse sin sesión; /api/salud no da datos.
-  matcher: ["/((?!login|api/inbound|api/salud|_next/static|_next/image|favicon.ico).*)"],
+  // /api/inbound tiene su propia clave; /login tiene que verse sin sesión; /api/salud no da datos;
+  // /api/outlook/aviso lo llama Microsoft y se comprueba con el clientState de la suscripción.
+  matcher: ["/((?!login|api/inbound|api/salud|api/outlook/aviso|_next/static|_next/image|favicon.ico).*)"],
 };

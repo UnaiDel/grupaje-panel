@@ -28,6 +28,7 @@ Todas las variables están explicadas en [`.env.example`](.env.example).
 5. **Entrada de emails**: configura tu buzón para reenviar los pedidos a `https://TU-WEB/api/inbound?clave=INBOUND_SECRET` con un JSON `{ "de", "asunto", "texto" }` (Cloudflare Email Routing, Postmark inbound, un script de Gmail…).
    Antes de llamar a Claude, cada email del buzón pasa un **filtro sin coste** (`src/lib/filtro.ts`): descarta direcciones no-reply, respuestas automáticas, boletines con enlace de baja y emails que no hablan de palés, recogida, entrega, peso o medidas. Lo descartado queda en "Descartados" con el motivo y un botón para leerlo igualmente. Con `REMITENTES_CONOCIDOS` (siempre pasan) y `REMITENTES_BLOQUEADOS` (siempre fuera) ajustas por email o dominio. Lo que pegas a mano en el panel no se filtra.
    Si tu base de datos ya existía, ejecuta una vez `supabase/migraciones/002_descartado.sql` en el SQL Editor.
+   **Con Gmail** no hace falta ningún servicio extra: `scripts/gmail-a-panel.gs` es un Google Apps Script que se ejecuta en tu cuenta cada 5 minutos y manda los emails nuevos de la bandeja de entrada a `/api/inbound`. Las instrucciones están al principio del archivo.
 
 ## Desarrollo
 

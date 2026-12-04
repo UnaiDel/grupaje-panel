@@ -121,3 +121,4 @@ input[readonly], textarea[readonly] { background: #f4f5f7; }
 @media (prefers-reduced-motion: reduce) {
   .camion, .pales rect, .carretera, .humo span { animation: none; }
 }
+.pedir-datos { border-color: var(--mal-borde); }

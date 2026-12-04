@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { accionEnviar, accionGuardar, accionNuevoPedido, accionReleer } from "./acciones";
+import { accionEnviar, accionGuardar, accionNuevoPedido, accionPedirDatos, accionReleer } from "./acciones";
+import { BotonConfirmar } from "./BotonConfirmar";
 import { BotonEnviar } from "./BotonEnviar";
 import { Cargando } from "./Cargando";
-import { colaboradoras, configCubicaje, modoDemo } from "@/lib/config";
+import { colaboradoras, configCubicaje, firma, modoDemo } from "@/lib/config";
 import { calcularCubicaje, fmt } from "@/lib/cubicaje";
-import { avisosDe } from "@/lib/orden";
+import { avisosDe, generarPeticionDatos } from "@/lib/orden";
+import { direccion } from "@/lib/filtro";
 import { almacen, explicarErrorAlmacen } from "@/lib/store";
 import type { Estado, Pedido, Punto } from "@/lib/types";
 
@@ -193,6 +195,7 @@ function Detalle({ p }: { p: Pedido }) {
           <b>Faltan datos:</b> {p.faltan.join(", ")}. Pídeselos al cliente o complétalos en la orden antes de enviarla.
         </div>
       )}
+      {p.faltan.length > 0 && !enviado && <PedirDatos p={p} />}
 
       {avisosDe(p.datos).length > 0 && !enviado && (
         <div className="aviso aviso-atencion" role="status">
@@ -263,6 +266,34 @@ function Detalle({ p }: { p: Pedido }) {
         Estándar {cfg.largoCm}×{cfg.anchoCm}×{cfg.altoCm} cm · factor de cubicaje {cfg.factorKgM3} kg/m³
       </p>
     </>
+  );
+}
+
+function PedirDatos({ p }: { p: Pedido }) {
+  const para = direccion(p.emailDe);
+  const tieneEmail = para.includes("@");
+  const m = generarPeticionDatos(p.datos, p.faltan, p.emailAsunto, firma());
+  return (
+    <form className="tarjeta orden pedir-datos">
+      <input type="hidden" name="id" value={p.id} />
+      <h2>Pedir los datos que faltan al cliente</h2>
+      <p className="tenue">
+        Para: {tieneEmail ? <b>{para}</b> : <span className="falta">no hay email del cliente</span>}
+        {p.peticionEnviadaEn && <> · ya se lo pediste el {fecha(p.peticionEnviadaEn)}</>}
+      </p>
+      <label htmlFor="asunto-cliente">Asunto</label>
+      <input id="asunto-cliente" name="asunto_cliente" defaultValue={m.asunto} />
+      <label htmlFor="texto-cliente">Texto</label>
+      <textarea id="texto-cliente" name="texto_cliente" defaultValue={m.texto} rows={12} />
+      {tieneEmail && (
+        <div className="botones">
+          <BotonConfirmar accion={accionPedirDatos} pregunta={`¿Enviar este email a ${para}?`}>
+            {p.peticionEnviadaEn ? "Volver a enviar al cliente" : "Enviar al cliente"}
+          </BotonConfirmar>
+          <Cargando />
+        </div>
+      )}
+    </form>
   );
 }
 

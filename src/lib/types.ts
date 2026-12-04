@@ -44,6 +44,8 @@ export type Pedido = {
   enviadoEn: string | null;
   enviadoA: string | null;
   error: string | null;
+  /** Cuándo se pidió al cliente los datos que faltaban (null si no se ha pedido). */
+  peticionEnviadaEn: string | null;
 };
 
 export type Colaboradora = { nombre: string; email: string };

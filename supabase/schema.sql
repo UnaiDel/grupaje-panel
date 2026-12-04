@@ -16,7 +16,8 @@ create table if not exists pedidos (
   orden_texto text not null default '',
   enviado_en timestamptz,
   enviado_a text,
-  error text
+  error text,
+  peticion_enviada_en timestamptz
 );
 
 create index if not exists pedidos_creado_en on pedidos (creado_en desc);

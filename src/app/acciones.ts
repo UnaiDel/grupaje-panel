@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { aprobarYEnviar, crearDesdeEmail, guardarOrden, releer } from "@/lib/pedidos";
+import { aprobarYEnviar, crearDesdeEmail, guardarOrden, pedirDatosAlCliente, releer } from "@/lib/pedidos";
 
 function cambios(f: FormData) {
   return {
@@ -46,3 +46,13 @@ export async function accionReleer(f: FormData) {
   redirect(`/?id=${id}&msg=${encodeURIComponent("Email leído de nuevo.")}`);
 }
 
+
+export async function accionPedirDatos(f: FormData) {
+  const id = String(f.get("id"));
+  const r = await pedirDatosAlCliente(id, {
+    asunto: String(f.get("asunto_cliente") ?? ""),
+    texto: String(f.get("texto_cliente") ?? ""),
+  });
+  revalidatePath("/");
+  redirect(`/?id=${id}&${r.ok ? "msg" : "err"}=${encodeURIComponent(r.mensaje)}`);
+}

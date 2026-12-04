@@ -30,8 +30,11 @@ export function explicarErrorAlmacen(e: unknown): { mensaje: string; detalle: st
     mensaje = "La clave de Supabase no tiene permisos sobre la tabla. Ejecuta los GRANT del final de supabase/schema.sql en el SQL Editor.";
   } else if (texto.includes("invalid api key") || texto.includes("jwt") || texto.includes("401")) {
     mensaje = "La clave de Supabase no es válida. Revisa SUPABASE_SERVICE_ROLE_KEY en Vercel (tiene que ser la secreta / service_role).";
-  } else if (texto.includes("supabaseurl") || texto.includes("fetch failed") || texto.includes("enotfound")) {
+  } else if (texto.includes("supabaseurl")) {
     mensaje = "La dirección de Supabase no es válida. Revisa SUPABASE_URL en Vercel.";
+  } else if (texto.includes("fetch failed") || texto.includes("enotfound") || texto.includes("540")) {
+    mensaje =
+      "Supabase no responde. Lo más probable es que el proyecto esté en pausa por inactividad (pasa en el plan gratis): entra en supabase.com/dashboard, abre el proyecto y pulsa \"Restore project\". Si no está en pausa, revisa SUPABASE_URL en Vercel.";
   }
   return { mensaje, detalle };
 }

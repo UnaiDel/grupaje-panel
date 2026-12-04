@@ -10,7 +10,7 @@ create table if not exists pedidos (
   email_texto text not null default '',
   datos jsonb,
   faltan text[] not null default '{}',
-  estado text not null check (estado in ('pendiente', 'faltan_datos', 'enviado', 'error')),
+  estado text not null check (estado in ('pendiente', 'faltan_datos', 'enviado', 'error', 'descartado')),
   colaboradora integer not null default 0,
   orden_asunto text not null default '',
   orden_texto text not null default '',

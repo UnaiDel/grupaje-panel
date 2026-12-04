@@ -73,5 +73,15 @@ function ejemplos(): Pedido[] {
       null,
       hace(20),
     ),
+    {
+      ...construirPedido(
+        "P-0004",
+        { de: "Ofertas <no-reply@tienda.example>", asunto: "¡Solo hoy! 30% en impresoras", texto: "Aprovecha nuestras ofertas de oficina.\nSi no quieres recibir más emails, darse de baja aquí." },
+        null,
+        "Lo envía una dirección automática (no-reply, avisos, boletines).",
+        hace(10),
+      ),
+      estado: "descartado",
+    },
   ];
 }

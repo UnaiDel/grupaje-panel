@@ -46,7 +46,12 @@ Reglas:
 - El peso va por palé: si el email da un peso total para varios palés iguales, divídelo entre el número de palés.
 - "observaciones" es para el transportista: solo indicaciones del cliente sobre la carga. Las dudas o contradicciones que veas (asunto vs. cuerpo, fechas imposibles, datos raros) van en "avisos", que solo ve quien revisa. Si hay contradicción, usa el dato del cuerpo del email y explícalo en "avisos".
 - En "avisos" NO pongas: falta de dirección exacta, días de la semana sin fecha ("lunes" es suficiente), pesos aproximados ("unos 220 kg" es normal), cliente sin nombre de empresa, ni ningún dato que falte (eso ya se detecta aparte). Ante la duda, no avises.
-- Las abreviaturas habituales: Donosti = Donostia, Bilbo = Bilbao, Gasteiz = Vitoria-Gasteiz.`;
+- Las abreviaturas habituales: Donosti = Donostia, Bilbo = Bilbao, Gasteiz = Vitoria-Gasteiz.
+- Origen y destino: "de X a Y", "X - Y", "desde X hasta Y" o "X → Y" significan recogida en X y entrega en Y.
+- Muchos emails están dictados por voz y les faltan palabras o signos: "de Donostia Austria" es "de Donostia a Austria" (recogida Donostia, entrega Austria). Si tras el origen aparece otro lugar sin preposición, ese lugar es el destino.
+- "lugar" es solo una población, provincia o país. Nunca pongas un segundo lugar (otra ciudad o un país distinto) en "direccion": "direccion" es solo calle, polígono o nave.
+- Horas habladas: "de 8:00 a 1:00 de la tarde" es 08:00-13:00; "a las 2 de la tarde" es 14:00.
+- Si de verdad no sabes cuál es el origen y cuál el destino, pon tu mejor interpretación y explícalo en "avisos".`;
 
 export class ErrorExtraccion extends Error {}
 
@@ -60,7 +65,7 @@ export async function extraerPedido(email: { de: string; asunto: string; texto: 
     // El modelo más económico de Claude. Haiku no tiene modelo de reserva si rechaza un email.
     model: "claude-haiku-5-5",
     max_tokens: 16000,
-    output_config: { effort: "low", format: betaZodOutputFormat(PedidoSchema) },
+    output_config: { effort: "medium", format: betaZodOutputFormat(PedidoSchema) },
     system: SISTEMA,
     messages: [
       {

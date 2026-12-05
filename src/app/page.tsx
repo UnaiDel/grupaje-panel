@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { accionEnviar, accionGuardar, accionNuevoPedido, accionPedirDatos, accionReleer } from "./acciones";
+import { accionEnviar, accionGuardar, accionNuevoPedido, accionLeerConIA, accionPedirDatos } from "./acciones";
 import { AutoRefresco } from "./AutoRefresco";
 import { BotonConfirmar } from "./BotonConfirmar";
 import { BotonEnviar } from "./BotonEnviar";
@@ -7,13 +7,14 @@ import { Cargando } from "./Cargando";
 import { colaboradoras, configCubicaje, firma, modoDemo } from "@/lib/config";
 import { calcularCubicaje, fmt } from "@/lib/cubicaje";
 import { avisosDe, generarPeticionDatos } from "@/lib/orden";
-import { direccion } from "@/lib/filtro";
+import { direccion } from "@/lib/direccion";
 import { almacen, explicarErrorAlmacen } from "@/lib/store";
 import type { Estado, Pedido, Punto } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 const ETIQUETA: Record<Estado, string> = {
+  sin_leer: "Sin leer",
   pendiente: "Pendiente de revisar",
   faltan_datos: "Faltan datos",
   enviado: "Enviada",
@@ -30,7 +31,7 @@ function fecha(iso: string) {
 }
 
 function ruta(p: Pedido) {
-  if (!p.datos) return p.emailAsunto || "Email sin leer";
+  if (!p.datos) return p.emailAsunto || "(sin asunto)";
   const c = (l: string | null) => (l ?? "?").split(" (")[0];
   return `${c(p.datos.recogida.lugar)} → ${c(p.datos.entrega.lugar)}`;
 }
@@ -89,6 +90,7 @@ export default async function Panel({
             )}
           </div>
           <div className="contadores">
+            <span><b>{cuenta("sin_leer")}</b> sin leer</span>
             <span><b>{cuenta("pendiente")}</b> por revisar</span>
             <span><b>{cuenta("faltan_datos") + cuenta("error")}</b> con problemas</span>
             <span><b>{cuenta("enviado")}</b> enviadas</span>
@@ -105,8 +107,7 @@ export default async function Panel({
           {descartados.length > 0 && (
             <details className="descartados" open={sel?.estado === "descartado"}>
               <summary>
-                Descartados por el filtro ({descartados.length})
-                <span className="tenue"> · spam y emails que no son pedidos</span>
+                Descartados por el filtro antiguo ({descartados.length})
               </summary>
               {descartados.map(fila)}
             </details>
@@ -127,7 +128,7 @@ function NuevoPedido() {
   return (
     <form action={accionNuevoPedido} className="tarjeta formulario">
       <h1>Pegar un email de pedido</h1>
-      <p className="tenue">Claude lo lee y prepara la orden. No se envía nada hasta que tú lo apruebes.</p>
+      <p className="tenue">Se guarda en el panel. Claude solo lo lee cuando pulses «Editar con IA».</p>
       <label htmlFor="de">De</label>
       <input id="de" name="de" type="text" placeholder="cliente@empresa.com" />
       <label htmlFor="asunto">Asunto</label>
@@ -135,8 +136,8 @@ function NuevoPedido() {
       <label htmlFor="texto">Texto del email</label>
       <textarea id="texto" name="texto" rows={12} required />
       <div className="botones">
-        <button type="submit" className="boton boton-primario">Leer pedido</button>
-        <Cargando modo="leer" />
+        <button type="submit" data-modo="guardar" className="boton boton-primario">Añadir email</button>
+        <Cargando modo="guardar" />
       </div>
     </form>
   );
@@ -162,35 +163,40 @@ function Detalle({ p }: { p: Pedido }) {
 
   return (
     <>
-      <div className="tarjeta cabecera-pedido">
-        <div>
-          <div className="tenue">
-            {p.id} · recibido {fecha(p.creadoEn)} · de {p.emailDe || "(sin remitente)"}
+      {/* 1. El email tal cual llegó, con su asunto */}
+      <article className="tarjeta email">
+        <div className="email-cabecera">
+          <div>
+            <div className="tenue">
+              {p.id} · recibido {fecha(p.creadoEn)} · de {p.emailDe || "(sin remitente)"}
+            </div>
+            <h1>{p.emailAsunto || "(sin asunto)"}</h1>
           </div>
-          <h1>{ruta(p)}</h1>
+          <Estado estado={p.estado} />
         </div>
-        <Estado estado={p.estado} />
-      </div>
+        <pre className="email-texto">{p.emailTexto}</pre>
+      </article>
 
-      {p.estado === "descartado" && (
-        <div className="aviso aviso-atencion" role="status">
-          <b>El filtro lo ha descartado:</b> {p.error} No se ha gastado Claude en leerlo.
-          <form action={accionReleer} className="en-linea">
-            <input type="hidden" name="id" value={p.id} />
-            <button className="boton boton-secundario" data-modo="leer">Sí es un pedido, leerlo</button>
-            <Cargando modo="leer" />
-          </form>
-        </div>
+      {/* 2. Claude solo lee el email al pulsar este botón */}
+      {!enviado && (
+        <form action={accionLeerConIA} className="tarjeta editar-ia">
+          <input type="hidden" name="id" value={p.id} />
+          <button type="submit" data-modo="leer" className="boton boton-primario">
+            {p.datos ? "Volver a editar con IA" : "Editar con IA"}
+          </button>
+          <span className="tenue">
+            {p.datos
+              ? "Claude vuelve a leer el email y rehace la orden (se pierden los cambios que hayas hecho a mano)."
+              : "Claude lee el email, saca recogida, entrega, medidas y horarios, y prepara la orden."}
+          </span>
+          <Cargando modo="leer" />
+        </form>
       )}
+
+      {/* 3. El resto */}
+      {p.datos && <h2 className="ruta">{ruta(p)}</h2>}
       {p.error && p.estado !== "descartado" && (
-        <div className="aviso aviso-error" role="alert">
-          {p.error}
-          <form action={accionReleer} className="en-linea">
-            <input type="hidden" name="id" value={p.id} />
-            <button className="boton boton-secundario">Volver a leer</button>
-            <Cargando modo="leer" />
-          </form>
-        </div>
+        <div className="aviso aviso-error" role="alert">{p.error}</div>
       )}
       {p.faltan.length > 0 && !enviado && (
         <div className="aviso aviso-error" role="status">
@@ -251,7 +257,6 @@ function Detalle({ p }: { p: Pedido }) {
             <div className="botones">
               <BotonEnviar accion={accionEnviar} />
               <button type="submit" data-modo="guardar" formAction={accionGuardar} className="boton boton-secundario">Guardar cambios</button>
-              <button type="submit" data-modo="leer" formAction={accionReleer} className="boton boton-secundario">Volver a leer el email</button>
               <Cargando />
             </div>
             </>
@@ -259,11 +264,6 @@ function Detalle({ p }: { p: Pedido }) {
         </form>
       )}
 
-      <details className="tarjeta original">
-        <summary>Email original del cliente</summary>
-        <div className="tenue">Asunto: {p.emailAsunto || "(sin asunto)"}</div>
-        <pre>{p.emailTexto}</pre>
-      </details>
       <p className="tenue pie">
         Estándar {cfg.largoCm}×{cfg.anchoCm}×{cfg.altoCm} cm · factor de cubicaje {cfg.factorKgM3} kg/m³
       </p>

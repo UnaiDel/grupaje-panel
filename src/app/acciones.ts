@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { aprobarYEnviar, crearDesdeEmail, guardarOrden, pedirDatosAlCliente, releer } from "@/lib/pedidos";
+import { aprobarYEnviar, crearDesdeEmail, guardarOrden, leerConIA, pedirDatosAlCliente } from "@/lib/pedidos";
 
 function cambios(f: FormData) {
   return {
@@ -39,11 +39,11 @@ export async function accionEnviar(f: FormData) {
   redirect(`/?id=${id}&${r.ok ? "msg" : "err"}=${encodeURIComponent(r.mensaje)}`);
 }
 
-export async function accionReleer(f: FormData) {
+export async function accionLeerConIA(f: FormData) {
   const id = String(f.get("id"));
-  await releer(id);
+  await leerConIA(id);
   revalidatePath("/");
-  redirect(`/?id=${id}&msg=${encodeURIComponent("Email leído de nuevo.")}`);
+  redirect(`/?id=${id}&msg=${encodeURIComponent("Email leído con IA.")}`);
 }
 
 

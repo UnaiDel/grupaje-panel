@@ -2,7 +2,7 @@
 
 Panel web para los pedidos de grupaje que llegan por email:
 
-1. **Entra el email** (pegándolo en el panel o por el webhook `/api/inbound`).
+1. **Entra el email** por el webhook `/api/inbound` (desde Gmail, con `scripts/gmail-a-panel.gs`).
 2. Pulsas **Editar con IA** y **Claude lo lee**: saca recogida, entrega, palés, medidas, peso y horarios. Lo que falte sale en rojo.
 3. **Cálculo de cubicaje**: si un palé no cabe en 120×80×60, se cobra el mayor entre su peso real y m³ × factor.
 4. **Orden para la colaboradora** ya redactada. La revisas, la editas si hace falta, eliges colaboradora y le das a **Aprobar y enviar**. Nada se envía sin ese botón.

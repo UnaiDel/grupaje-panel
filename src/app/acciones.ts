@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { aprobarYEnviar, crearDesdeEmail, guardarOrden, leerConIA, pedirDatosAlCliente } from "@/lib/pedidos";
+import { aprobarYEnviar, guardarOrden, leerConIA, pedirDatosAlCliente } from "@/lib/pedidos";
 
 function cambios(f: FormData) {
   return {
@@ -11,18 +11,6 @@ function cambios(f: FormData) {
     colaboradora: Number(f.get("colaboradora") ?? 0),
     avisosRevisados: f.get("avisos_revisados") === "si",
   };
-}
-
-export async function accionNuevoPedido(f: FormData) {
-  const texto = String(f.get("texto") ?? "").trim();
-  if (!texto) redirect("/?nuevo=1");
-  const p = await crearDesdeEmail({
-    de: String(f.get("de") ?? "").trim(),
-    asunto: String(f.get("asunto") ?? "").trim(),
-    texto,
-  });
-  revalidatePath("/");
-  redirect(`/?id=${p.id}`);
 }
 
 export async function accionGuardar(f: FormData) {

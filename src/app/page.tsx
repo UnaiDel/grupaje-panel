@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { accionEnviar, accionGuardar, accionNuevoPedido, accionLeerConIA, accionPedirDatos } from "./acciones";
+import { accionEnviar, accionGuardar, accionLeerConIA, accionPedirDatos } from "./acciones";
 import { AutoRefresco } from "./AutoRefresco";
 import { BotonConfirmar } from "./BotonConfirmar";
 import { BotonEnviar } from "./BotonEnviar";
@@ -39,7 +39,7 @@ function ruta(p: Pedido) {
 export default async function Panel({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; nuevo?: string; msg?: string; err?: string }>;
+  searchParams: Promise<{ id?: string; msg?: string; err?: string }>;
 }) {
   const q = await searchParams;
   let pedidos: Pedido[];
@@ -58,7 +58,7 @@ export default async function Panel({
       </main>
     );
   }
-  const sel = q.nuevo ? null : pedidos.find((p) => p.id === q.id) ?? pedidos[0] ?? null;
+  const sel = pedidos.find((p) => p.id === q.id) ?? pedidos[0] ?? null;
   const demo = modoDemo();
   const cuenta = (e: Estado) => pedidos.filter((p) => p.estado === e).length;
   const activos = pedidos.filter((p) => p.estado !== "descartado");
@@ -94,7 +94,6 @@ export default async function Panel({
             <span><b>{cuenta("pendiente")}</b> por revisar</span>
             <span><b>{cuenta("faltan_datos") + cuenta("error")}</b> con problemas</span>
             <span><b>{cuenta("enviado")}</b> enviadas</span>
-            <Link href="/?nuevo=1" className="boton boton-secundario">Pegar email</Link>
           </div>
         </div>
       </header>
@@ -117,29 +116,10 @@ export default async function Panel({
         <section className="detalle">
           {q.msg && <p className="aviso aviso-ok" role="status">{q.msg}</p>}
           {q.err && <p className="aviso aviso-error" role="alert">{q.err}</p>}
-          {sel ? <Detalle p={sel} /> : <NuevoPedido />}
+          {sel ? <Detalle p={sel} /> : <p className="tarjeta vacio">Aún no ha llegado ningún email.</p>}
         </section>
       </main>
     </div>
-  );
-}
-
-function NuevoPedido() {
-  return (
-    <form action={accionNuevoPedido} className="tarjeta formulario">
-      <h1>Pegar un email de pedido</h1>
-      <p className="tenue">Se guarda en el panel. Claude solo lo lee cuando pulses «Editar con IA».</p>
-      <label htmlFor="de">De</label>
-      <input id="de" name="de" type="text" placeholder="cliente@empresa.com" />
-      <label htmlFor="asunto">Asunto</label>
-      <input id="asunto" name="asunto" type="text" />
-      <label htmlFor="texto">Texto del email</label>
-      <textarea id="texto" name="texto" rows={12} required />
-      <div className="botones">
-        <button type="submit" data-modo="guardar" className="boton boton-primario">Añadir email</button>
-        <Cargando modo="guardar" />
-      </div>
-    </form>
   );
 }
 

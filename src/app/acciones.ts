@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { aprobarYEnviar, guardarOrden, leerConIA, pedirDatosAlCliente } from "@/lib/pedidos";
+import { aprobarYEnviar, borrarPedido, guardarOrden, leerConIA, pedirDatosAlCliente } from "@/lib/pedidos";
 
 function cambios(f: FormData) {
   return {
@@ -43,4 +43,11 @@ export async function accionPedirDatos(f: FormData) {
   });
   revalidatePath("/");
   redirect(`/?id=${id}&${r.ok ? "msg" : "err"}=${encodeURIComponent(r.mensaje)}`);
+}
+
+export async function accionBorrar(f: FormData) {
+  const id = String(f.get("id"));
+  await borrarPedido(id);
+  revalidatePath("/");
+  redirect(`/?msg=${encodeURIComponent(`Email ${id} borrado.`)}`);
 }

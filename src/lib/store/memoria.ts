@@ -28,6 +28,9 @@ export class AlmacenMemoria implements Almacen {
   async guardar(p: Pedido) {
     this.pedidos.set(p.id, p);
   }
+  async borrar(id: string) {
+    this.pedidos.delete(id);
+  }
 }
 
 function ejemplos(): Pedido[] {

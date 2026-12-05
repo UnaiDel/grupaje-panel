@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { accionEnviar, accionGuardar, accionNuevoPedido, accionPedirDatos, accionReleer } from "./acciones";
+import { AutoRefresco } from "./AutoRefresco";
 import { BotonConfirmar } from "./BotonConfirmar";
 import { BotonEnviar } from "./BotonEnviar";
 import { Cargando } from "./Cargando";
@@ -97,6 +98,7 @@ export default async function Panel({
       </header>
 
       <main className="contenedor columnas">
+        <AutoRefresco />
         <nav aria-label="Pedidos" className="tarjeta bandeja">
           {activos.length === 0 && <p className="vacio">Aún no hay pedidos.</p>}
           {activos.map(fila)}

@@ -87,4 +87,9 @@ export class AlmacenSupabase implements Almacen {
     const { error } = await this.db.from("pedidos").upsert(aFila(p));
     if (error) throw error;
   }
+
+  async borrar(id: string) {
+    const { error } = await this.db.from("pedidos").delete().eq("id", id);
+    if (error) throw error;
+  }
 }

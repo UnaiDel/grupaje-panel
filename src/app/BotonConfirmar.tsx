@@ -5,17 +5,21 @@ export function BotonConfirmar({
   accion,
   pregunta,
   children,
+  clase = "boton boton-primario",
+  modo = "enviar",
 }: {
   accion: (f: FormData) => void;
   pregunta: string;
   children: React.ReactNode;
+  clase?: string;
+  modo?: string;
 }) {
   return (
     <button
       type="submit"
-      data-modo="enviar"
+      data-modo={modo}
       formAction={accion}
-      className="boton boton-primario"
+      className={clase}
       onClick={(e) => {
         if (!window.confirm(pregunta)) e.preventDefault();
       }}

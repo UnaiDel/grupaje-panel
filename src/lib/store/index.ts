@@ -8,6 +8,7 @@ export interface Almacen {
   obtener(id: string): Promise<Pedido | null>;
   siguienteId(): Promise<string>;
   guardar(p: Pedido): Promise<void>;
+  borrar(id: string): Promise<void>;
 }
 
 // En globalThis para que el modo demo no pierda los pedidos entre recargas de Next.

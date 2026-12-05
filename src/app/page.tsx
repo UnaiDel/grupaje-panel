@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { accionEnviar, accionGuardar, accionLeerConIA, accionPedirDatos } from "./acciones";
+import { accionBorrar, accionEnviar, accionGuardar, accionLeerConIA, accionPedirDatos } from "./acciones";
 import { AutoRefresco } from "./AutoRefresco";
 import { BotonConfirmar } from "./BotonConfirmar";
 import { BotonEnviar } from "./BotonEnviar";
@@ -152,7 +152,21 @@ function Detalle({ p }: { p: Pedido }) {
             </div>
             <h1>{p.emailAsunto || "(sin asunto)"}</h1>
           </div>
-          <Estado estado={p.estado} />
+          <div className="email-acciones">
+            <Estado estado={p.estado} />
+            <form>
+              <input type="hidden" name="id" value={p.id} />
+              <BotonConfirmar
+                accion={accionBorrar}
+                pregunta={`¿Borrar el email «${p.emailAsunto || "(sin asunto)"}» del panel? No se puede deshacer.`}
+                clase="boton boton-peligro"
+                modo="borrar"
+              >
+                Borrar email
+              </BotonConfirmar>
+              <Cargando modo="borrar" />
+            </form>
+          </div>
         </div>
         <pre className="email-texto">{p.emailTexto}</pre>
       </article>

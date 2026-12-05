@@ -20,6 +20,7 @@ const FRASES: Record<string, string[]> = {
     "Saliendo a la autopista…",
   ],
   guardar: ["Apuntando los cambios…", "Guardando en la guantera…"],
+  borrar: ["Borrando el email…", "Tirando el papel a la papelera…"],
 };
 
 /**

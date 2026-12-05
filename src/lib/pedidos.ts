@@ -37,6 +37,11 @@ export async function leerConIA(id: string): Promise<void> {
   await db.guardar({ ...nuevo, colaboradora: p.colaboradora, peticionEnviadaEn: p.peticionEnviadaEn });
 }
 
+/** Solo se llama desde el botón "Borrar email" (con confirmación). Se borra para siempre. */
+export async function borrarPedido(id: string): Promise<void> {
+  await almacen().borrar(id);
+}
+
 export async function guardarOrden(id: string, cambios: { asunto: string; texto: string; colaboradora: number }) {
   const db = almacen();
   const p = await db.obtener(id);

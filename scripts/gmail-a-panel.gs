@@ -3,7 +3,7 @@
  *
  * Google Apps Script que se ejecuta en TU cuenta de Gmail cada 5 minutos, coge los
  * emails nuevos de la bandeja de entrada y los manda al panel (/api/inbound).
- * El panel los pasa por el filtro de spam y, si parecen pedidos, los lee Claude.
+ * Entran todos en el panel, sin filtros. Claude solo los lee al pulsar "Editar con IA".
  * El script solo LEE tu correo y le pone la etiqueta "Panel grupaje"; no envía nada.
  *
  * Instalación (una vez):

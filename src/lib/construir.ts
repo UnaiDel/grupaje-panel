@@ -21,7 +21,7 @@ export function construirPedido(
     emailTexto: email.texto,
     datos,
     faltan,
-    estado: !datos ? "error" : faltan.length ? "faltan_datos" : "pendiente",
+    estado: !datos ? (error ? "error" : "sin_leer") : faltan.length ? "faltan_datos" : "pendiente",
     colaboradora: 0,
     ordenAsunto: orden.asunto,
     ordenTexto: orden.texto,

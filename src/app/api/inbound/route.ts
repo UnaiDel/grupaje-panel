@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     de: String(cuerpo.de ?? cuerpo.from ?? cuerpo.From ?? ""),
     asunto: String(cuerpo.asunto ?? cuerpo.subject ?? cuerpo.Subject ?? ""),
     texto,
-  }, { filtrar: true });
+  }, { filtrar: process.env.FILTRO_ACTIVO === "si" }); // filtro apagado salvo FILTRO_ACTIVO=si
   return NextResponse.json({
     id: pedido.id,
     estado: pedido.estado,

@@ -57,10 +57,9 @@ export async function extraerPedido(email: { de: string; asunto: string; texto: 
   const client = new Anthropic();
 
   const respuesta = await client.beta.messages.parse({
-    model: "claude-opus-5-5",
+    // El modelo más económico de Claude. Haiku no tiene modelo de reserva si rechaza un email.
+    model: "claude-haiku-5-5",
     max_tokens: 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
     output_config: { effort: "low", format: betaZodOutputFormat(PedidoSchema) },
     system: SISTEMA,
     messages: [

@@ -2,8 +2,8 @@
 
 Panel web para los pedidos de grupaje que llegan por email:
 
-1. **Entra el email** (pegándolo en el panel o por el webhook `/api/inbound`).
-2. **Claude lo lee** y saca recogida, entrega, palés, medidas, peso y horarios. Lo que falte sale en rojo.
+1. **Entra el email** por el webhook `/api/inbound` (desde Gmail, con `scripts/gmail-a-panel.gs`).
+2. Pulsas **Editar con IA** y **Claude lo lee**: saca recogida, entrega, palés, medidas, peso y horarios. Lo que falte sale en rojo.
 3. **Cálculo de cubicaje**: si un palé no cabe en 120×80×60, se cobra el mayor entre su peso real y m³ × factor.
 4. **Orden para la colaboradora** ya redactada. La revisas, la editas si hace falta, eliges colaboradora y le das a **Aprobar y enviar**. Nada se envía sin ese botón.
 5. **Historial** de todos los pedidos con su estado y lo que se envió.
@@ -26,8 +26,8 @@ Todas las variables están explicadas en [`.env.example`](.env.example).
 3. **Email de salida**: datos SMTP de la cuenta desde la que mandas las órdenes (con Gmail, una contraseña de aplicación).
 4. **Vercel**: importa este repositorio, pega las variables y despliega. Pon siempre `APP_PASSWORD`.
 5. **Entrada de emails**: configura tu buzón para reenviar los pedidos a `https://TU-WEB/api/inbound?clave=INBOUND_SECRET` con un JSON `{ "de", "asunto", "texto" }` (Cloudflare Email Routing, Postmark inbound, un script de Gmail…).
-   Antes de llamar a Claude, cada email del buzón pasa un **filtro sin coste** (`src/lib/filtro.ts`): descarta direcciones no-reply, respuestas automáticas, boletines con enlace de baja y emails que no hablan de palés, recogida, entrega, peso o medidas. Lo descartado queda en "Descartados" con el motivo y un botón para leerlo igualmente. Con `REMITENTES_CONOCIDOS` (siempre pasan) y `REMITENTES_BLOQUEADOS` (siempre fuera) ajustas por email o dominio. Lo que pegas a mano en el panel no se filtra.
-   Si tu base de datos ya existía, ejecuta una vez `supabase/migraciones/002_descartado.sql` en el SQL Editor.
+   Todos los emails entran en el panel tal cual, **sin filtros y sin gastar Claude**. Claude solo lee un email cuando pulsas **Editar con IA** en ese email.
+   Si tu base de datos ya existía, ejecuta una vez `supabase/migraciones/005_sin_leer.sql` en el SQL Editor.
    **Con Gmail** no hace falta ningún servicio extra: `scripts/gmail-a-panel.gs` es un Google Apps Script que se ejecuta en tu cuenta cada 5 minutos y manda los emails nuevos de la bandeja de entrada a `/api/inbound`. Las instrucciones están al principio del archivo.
 
 ## Desarrollo

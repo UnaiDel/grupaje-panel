@@ -10,11 +10,9 @@ import { crearDesdeEmail } from "@/lib/pedidos";
  *   { "de": "cliente@x.com", "asunto": "...", "texto": "cuerpo en texto plano" }
  *
  * También acepta los nombres en inglés (from, subject, text).
- * Solo crea el pedido en el panel: nunca envía nada. Antes de gastar Claude pasa
- * un filtro (src/lib/filtro.ts); lo que no parece un pedido va a "Descartados".
+ * Solo guarda el email en el panel, sin filtros y sin llamar a Claude: Claude lo
+ * lee cuando se pulsa "Editar con IA". Nunca envía nada.
  */
-// Leer el email con Claude puede tardar unos segundos.
-export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   const secreto = process.env.INBOUND_SECRET;
@@ -36,10 +34,6 @@ export async function POST(req: NextRequest) {
     de: String(cuerpo.de ?? cuerpo.from ?? cuerpo.From ?? ""),
     asunto: String(cuerpo.asunto ?? cuerpo.subject ?? cuerpo.Subject ?? ""),
     texto,
-  }, { filtrar: process.env.FILTRO_ACTIVO === "si" }); // filtro apagado salvo FILTRO_ACTIVO=si
-  return NextResponse.json({
-    id: pedido.id,
-    estado: pedido.estado,
-    ...(pedido.estado === "descartado" ? { motivo: pedido.error } : {}),
   });
+  return NextResponse.json({ id: pedido.id, estado: pedido.estado });
 }

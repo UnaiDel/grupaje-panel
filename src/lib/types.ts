@@ -26,8 +26,11 @@ export type DatosPedido = {
   avisos?: string[];
 };
 
-/** descartado: el filtro previo dijo que no parece un pedido (no se llamó a Claude). */
-export type Estado = "pendiente" | "faltan_datos" | "enviado" | "error" | "descartado";
+/**
+ * sin_leer: el email ha entrado pero aún no se ha pulsado "Editar con IA".
+ * descartado: el filtro antiguo dijo que no parecía un pedido (ya no se usa para emails nuevos).
+ */
+export type Estado = "sin_leer" | "pendiente" | "faltan_datos" | "enviado" | "error" | "descartado";
 
 export type Pedido = {
   id: string;

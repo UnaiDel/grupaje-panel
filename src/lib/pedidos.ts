@@ -1,7 +1,7 @@
 import { colaboradoras } from "./config";
 import { construirPedido, type EmailEntrante } from "./construir";
 import { ErrorExtraccion, extraerPedido } from "./extraer";
-import { direccion, filtrarEmail } from "./filtro";
+import { direccion } from "./direccion";
 import { enviarEmail } from "./mailer";
 import { avisosDe } from "./orden";
 import { almacen } from "./store";
@@ -10,37 +10,19 @@ import type { DatosPedido, Pedido } from "./types";
 export type { EmailEntrante };
 
 /**
- * Lee el email con Claude y guarda el pedido. Nunca envía nada.
- * Con `filtrar` (emails que llegan solos por el buzón) primero pasa el filtro de
- * spam y emails que no son pedidos; si no lo pasa, se guarda como "descartado"
- * sin llamar a Claude. Lo pegado a mano en el panel no se filtra.
+ * Guarda el email tal cual, sin filtros y sin llamar a Claude.
+ * Claude solo lo lee cuando Unai pulsa "Editar con IA" en el panel (ver `leerConIA`).
  */
-export async function crearDesdeEmail(email: EmailEntrante, opciones: { filtrar?: boolean } = {}): Promise<Pedido> {
+export async function crearDesdeEmail(email: EmailEntrante): Promise<Pedido> {
   const db = almacen();
-  if (opciones.filtrar) {
-    const f = filtrarEmail(email);
-    if (!f.pasa) {
-      const id = await db.siguienteId();
-      const pedido: Pedido = { ...construirPedido(id, email, null, f.motivo), estado: "descartado" };
-      await db.guardar(pedido);
-      return pedido;
-    }
-  }
   const id = await db.siguienteId();
-  let datos: DatosPedido | null = null;
-  let error: string | null = null;
-  try {
-    datos = await extraerPedido(email);
-  } catch (e) {
-    error = e instanceof ErrorExtraccion ? e.message : "Error al leer el email. Prueba a releerlo.";
-    console.error("extraerPedido", e);
-  }
-  const pedido = construirPedido(id, email, datos, error);
+  const pedido = construirPedido(id, email, null, null);
   await db.guardar(pedido);
   return pedido;
 }
 
-export async function releer(id: string): Promise<void> {
+/** Solo se llama desde el botón "Editar con IA": Claude lee el email y prepara la orden. */
+export async function leerConIA(id: string): Promise<void> {
   const db = almacen();
   const p = await db.obtener(id);
   if (!p || p.estado === "enviado") return;

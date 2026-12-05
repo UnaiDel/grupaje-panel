@@ -4,7 +4,9 @@
  * Google Apps Script que se ejecuta en TU cuenta de Gmail cada 5 minutos, coge los
  * emails nuevos de la bandeja de entrada y los manda al panel (/api/inbound).
  * Entran todos en el panel, sin filtros. Claude solo los lee al pulsar "Editar con IA".
- * El script solo LEE tu correo y le pone la etiqueta "Panel grupaje"; no envía nada.
+ * El script lee tu correo, le pone la etiqueta "Panel grupaje" y, cuando borras un
+ * email en el panel, lo mueve a la papelera de Gmail (no lo borra para siempre).
+ * No envía nada.
  *
  * Instalación (una vez):
  *  1. https://script.google.com → Nuevo proyecto → pega este archivo.
@@ -71,6 +73,7 @@ function revisar() {
           de: m.getFrom(),
           asunto: m.getSubject(),
           texto: (m.getPlainBody() || "").slice(0, 20000) || "(email sin texto)",
+          gmailId: m.getId(),
         }),
         muteHttpExceptions: true,
       });
@@ -85,7 +88,41 @@ function revisar() {
       ya.add(m.getId());
     }
     guardar();
+    vaciarPapelera(url, clave);
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * Mueve a la papelera de Gmail los emails que se han borrado en el panel.
+ * Solo el mensaje borrado, no el resto de la conversación. La papelera de Gmail
+ * se vacía sola a los 30 días, así que hasta entonces se puede recuperar.
+ */
+function vaciarPapelera(url, clave) {
+  const base = `${url}/api/papelera?clave=${encodeURIComponent(clave)}`;
+  const r = UrlFetchApp.fetch(base, { muteHttpExceptions: true });
+  if (r.getResponseCode() >= 300) {
+    console.error(`Papelera: el panel respondió ${r.getResponseCode()}`);
+    return;
+  }
+  const ids = JSON.parse(r.getContentText()).ids || [];
+  if (!ids.length) return;
+  const hechos = [];
+  for (const id of ids) {
+    try {
+      const m = GmailApp.getMessageById(id);
+      if (m) m.moveToTrash();
+      hechos.push(id); // si ya no existe en Gmail, también se quita de la cola
+    } catch (e) {
+      console.error(`No se pudo mover ${id} a la papelera: ${e}`);
+      if (String(e).includes("Invalid argument") || String(e).includes("not found")) hechos.push(id);
+    }
+  }
+  UrlFetchApp.fetch(base, {
+    method: "post",
+    contentType: "application/json",
+    payload: JSON.stringify({ ids: hechos }),
+    muteHttpExceptions: true,
+  });
 }

@@ -2,7 +2,7 @@ import { configCubicaje, firma } from "./config";
 import { datosQueFaltan, generarOrden } from "./orden";
 import type { DatosPedido, Pedido } from "./types";
 
-export type EmailEntrante = { de: string; asunto: string; texto: string };
+export type EmailEntrante = { de: string; asunto: string; texto: string; gmailId?: string | null };
 
 export function construirPedido(
   id: string,
@@ -29,5 +29,6 @@ export function construirPedido(
     enviadoA: null,
     error,
     peticionEnviadaEn: null,
+    gmailId: email.gmailId ?? null,
   };
 }

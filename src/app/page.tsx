@@ -158,7 +158,11 @@ function Detalle({ p }: { p: Pedido }) {
               <input type="hidden" name="id" value={p.id} />
               <BotonConfirmar
                 accion={accionBorrar}
-                pregunta={`¿Borrar el email «${p.emailAsunto || "(sin asunto)"}» del panel? No se puede deshacer.`}
+                pregunta={
+                  p.gmailId
+                    ? `¿Borrar el email «${p.emailAsunto || "(sin asunto)"}»? Se borra del panel para siempre y en Gmail se mueve a la papelera (en unos minutos).`
+                    : `¿Borrar el email «${p.emailAsunto || "(sin asunto)"}» del panel? No se puede deshacer. En Gmail no se toca (entró antes de conectar el borrado con Gmail).`
+                }
                 clase="boton boton-peligro"
                 modo="borrar"
               >

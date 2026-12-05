@@ -33,11 +33,15 @@ export async function leerConIA(id: string): Promise<void> {
   } catch (e) {
     error = e instanceof ErrorExtraccion ? e.message : "Error al leer el email. Prueba otra vez.";
   }
-  const nuevo = construirPedido(p.id, { de: p.emailDe, asunto: p.emailAsunto, texto: p.emailTexto }, datos, error, p.creadoEn);
+  const nuevo = construirPedido(p.id, { de: p.emailDe, asunto: p.emailAsunto, texto: p.emailTexto, gmailId: p.gmailId }, datos, error, p.creadoEn);
   await db.guardar({ ...nuevo, colaboradora: p.colaboradora, peticionEnviadaEn: p.peticionEnviadaEn });
 }
 
-/** Solo se llama desde el botón "Borrar email" (con confirmación). Se borra para siempre. */
+/**
+ * Solo se llama desde el botón "Borrar email" (con confirmación). Se borra del panel
+ * para siempre y, si entró por Gmail, queda apuntado para que el script de Gmail
+ * lo mande a la papelera de Gmail en su próxima vuelta (como mucho 5 minutos).
+ */
 export async function borrarPedido(id: string): Promise<void> {
   await almacen().borrar(id);
 }

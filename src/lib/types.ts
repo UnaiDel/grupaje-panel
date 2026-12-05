@@ -49,6 +49,8 @@ export type Pedido = {
   error: string | null;
   /** Cuándo se pidió al cliente los datos que faltaban (null si no se ha pedido). */
   peticionEnviadaEn: string | null;
+  /** Id del mensaje en Gmail (si entró por el script de Gmail). Sirve para mandarlo a la papelera al borrarlo. */
+  gmailId: string | null;
 };
 
 export type Colaboradora = { nombre: string; email: string };

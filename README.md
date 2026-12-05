@@ -28,6 +28,7 @@ Todas las variables están explicadas en [`.env.example`](.env.example).
 5. **Entrada de emails**: configura tu buzón para reenviar los pedidos a `https://TU-WEB/api/inbound?clave=INBOUND_SECRET` con un JSON `{ "de", "asunto", "texto" }` (Cloudflare Email Routing, Postmark inbound, un script de Gmail…).
    Todos los emails entran en el panel tal cual, **sin filtros y sin gastar Claude**. Claude solo lee un email cuando pulsas **Editar con IA** en ese email.
    Si tu base de datos ya existía, ejecuta una vez `supabase/migraciones/005_sin_leer.sql` en el SQL Editor.
+   Al pulsar **Borrar email** en el panel, el script mueve ese email a la papelera de Gmail en su siguiente vuelta (necesita la migración `supabase/migraciones/006_papelera_gmail.sql` y la versión nueva del script).
    **Con Gmail** no hace falta ningún servicio extra: `scripts/gmail-a-panel.gs` es un Google Apps Script que se ejecuta en tu cuenta cada 5 minutos y manda los emails nuevos de la bandeja de entrada a `/api/inbound`. Las instrucciones están al principio del archivo.
 
 ## Desarrollo

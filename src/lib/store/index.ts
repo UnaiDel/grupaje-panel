@@ -8,7 +8,12 @@ export interface Almacen {
   obtener(id: string): Promise<Pedido | null>;
   siguienteId(): Promise<string>;
   guardar(p: Pedido): Promise<void>;
+  /** Borra el pedido; si tiene gmailId, lo apunta en la cola de la papelera de Gmail. */
   borrar(id: string): Promise<void>;
+  /** Ids de Gmail que el script tiene que mandar a la papelera. */
+  papeleraPendiente(): Promise<string[]>;
+  /** El script confirma que ya los ha mandado a la papelera. */
+  papeleraHecha(gmailIds: string[]): Promise<void>;
 }
 
 // En globalThis para que el modo demo no pierda los pedidos entre recargas de Next.

@@ -17,8 +17,16 @@ create table if not exists pedidos (
   enviado_en timestamptz,
   enviado_a text,
   error text,
-  peticion_enviada_en timestamptz
+  peticion_enviada_en timestamptz,
+  gmail_id text
 );
+
+-- Emails borrados en el panel que el script de Gmail tiene que mandar a la papelera.
+create table if not exists papelera_gmail (
+  gmail_id text primary key,
+  creado_en timestamptz not null default now()
+);
+alter table papelera_gmail enable row level security;
 
 create index if not exists pedidos_creado_en on pedidos (creado_en desc);
 
@@ -32,5 +40,6 @@ $$;
 
 -- Permisos para la clave secreta (service_role) que usa la web.
 grant select, insert, update, delete on public.pedidos to service_role;
+grant select, insert, update, delete on public.papelera_gmail to service_role;
 grant usage, select on sequence public.pedidos_seq to service_role;
 grant execute on function public.siguiente_id_pedido() to service_role;

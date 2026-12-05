@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
     de: String(cuerpo.de ?? cuerpo.from ?? cuerpo.From ?? ""),
     asunto: String(cuerpo.asunto ?? cuerpo.subject ?? cuerpo.Subject ?? ""),
     texto,
+    gmailId: cuerpo.gmailId ? String(cuerpo.gmailId) : null,
   });
   return NextResponse.json({ id: pedido.id, estado: pedido.estado });
 }

@@ -28,8 +28,18 @@ export class AlmacenMemoria implements Almacen {
   async guardar(p: Pedido) {
     this.pedidos.set(p.id, p);
   }
+  private papelera = new Set<string>();
+
   async borrar(id: string) {
+    const g = this.pedidos.get(id)?.gmailId;
+    if (g) this.papelera.add(g);
     this.pedidos.delete(id);
+  }
+  async papeleraPendiente() {
+    return [...this.papelera];
+  }
+  async papeleraHecha(gmailIds: string[]) {
+    for (const g of gmailIds) this.papelera.delete(g);
   }
 }
 

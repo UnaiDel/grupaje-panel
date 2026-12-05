@@ -18,6 +18,7 @@ type Fila = {
   enviado_a: string | null;
   error: string | null;
   peticion_enviada_en: string | null;
+  gmail_id: string | null;
 };
 
 const aPedido = (f: Fila): Pedido => ({
@@ -36,6 +37,7 @@ const aPedido = (f: Fila): Pedido => ({
   enviadoA: f.enviado_a,
   error: f.error,
   peticionEnviadaEn: f.peticion_enviada_en ?? null,
+  gmailId: f.gmail_id ?? null,
 });
 
 const aFila = (p: Pedido): Fila => ({
@@ -54,6 +56,7 @@ const aFila = (p: Pedido): Fila => ({
   enviado_a: p.enviadoA,
   error: p.error,
   peticion_enviada_en: p.peticionEnviadaEn,
+  gmail_id: p.gmailId,
 });
 
 export class AlmacenSupabase implements Almacen {
@@ -89,7 +92,24 @@ export class AlmacenSupabase implements Almacen {
   }
 
   async borrar(id: string) {
+    const p = await this.obtener(id);
+    if (p?.gmailId) {
+      const { error } = await this.db.from("papelera_gmail").upsert({ gmail_id: p.gmailId });
+      if (error) throw error;
+    }
     const { error } = await this.db.from("pedidos").delete().eq("id", id);
+    if (error) throw error;
+  }
+
+  async papeleraPendiente() {
+    const { data, error } = await this.db.from("papelera_gmail").select("gmail_id").limit(100);
+    if (error) throw error;
+    return (data as { gmail_id: string }[]).map((f) => f.gmail_id);
+  }
+
+  async papeleraHecha(gmailIds: string[]) {
+    if (!gmailIds.length) return;
+    const { error } = await this.db.from("papelera_gmail").delete().in("gmail_id", gmailIds);
     if (error) throw error;
   }
 }

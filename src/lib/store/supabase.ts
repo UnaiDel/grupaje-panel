@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Adjunto, AdjuntoConDatos, AdjuntoEntrante } from "../adjuntos";
 import type { Pedido } from "../types";
 import type { Almacen } from "./index";
 
@@ -20,6 +21,19 @@ type Fila = {
   peticion_enviada_en: string | null;
   gmail_id: string | null;
 };
+
+type FilaAdjunto = { id: string; pedido_id: string; nombre: string; tipo: string; tamano: number; datos?: string | null; guardado?: boolean };
+
+const aAdjunto = (f: FilaAdjunto): Adjunto => ({
+  id: f.id,
+  pedidoId: f.pedido_id,
+  nombre: f.nombre,
+  tipo: f.tipo,
+  tamano: f.tamano,
+  guardado: f.guardado ?? !!f.datos,
+});
+
+const aAdjuntoConDatos = (f: FilaAdjunto): AdjuntoConDatos => ({ ...aAdjunto(f), datos: f.datos ?? null });
 
 const aPedido = (f: Fila): Pedido => ({
   id: f.id,
@@ -110,6 +124,37 @@ export class AlmacenSupabase implements Almacen {
   async papeleraHecha(gmailIds: string[]) {
     if (!gmailIds.length) return;
     const { error } = await this.db.from("papelera_gmail").delete().in("gmail_id", gmailIds);
+    if (error) throw error;
+  }
+
+  async adjuntos(pedidoId: string) {
+    // Sin el contenido ("guardado" es una columna calculada: datos no nulo).
+    const { data, error } = await this.db
+      .from("adjuntos")
+      .select("id, pedido_id, nombre, tipo, tamano, guardado")
+      .eq("pedido_id", pedidoId)
+      .order("creado_en");
+    if (error) throw error;
+    return (data as FilaAdjunto[]).map(aAdjunto);
+  }
+
+  async adjunto(id: string) {
+    const { data, error } = await this.db.from("adjuntos").select("*").eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data ? aAdjuntoConDatos(data as FilaAdjunto) : null;
+  }
+
+  async adjuntosConDatos(pedidoId: string) {
+    const { data, error } = await this.db.from("adjuntos").select("*").eq("pedido_id", pedidoId).order("creado_en");
+    if (error) throw error;
+    return (data as FilaAdjunto[]).map(aAdjuntoConDatos);
+  }
+
+  async guardarAdjuntos(pedidoId: string, adjuntos: AdjuntoEntrante[]) {
+    if (!adjuntos.length) return;
+    const { error } = await this.db
+      .from("adjuntos")
+      .insert(adjuntos.map((a) => ({ pedido_id: pedidoId, nombre: a.nombre, tipo: a.tipo, tamano: a.tamano, datos: a.datos })));
     if (error) throw error;
   }
 }

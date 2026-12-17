@@ -45,3 +45,4 @@ grant usage, select on sequence public.pedidos_seq to service_role;
 grant execute on function public.siguiente_id_pedido() to service_role;
 
 -- Facturas: ver supabase/migraciones/007_facturas.sql (ejecútalo también en una base nueva).
+-- Adjuntos de los emails: ver supabase/migraciones/008_adjuntos.sql (ejecútalo también en una base nueva).

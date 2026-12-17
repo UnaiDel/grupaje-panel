@@ -1,4 +1,5 @@
 import { modoDemo } from "../config";
+import type { Adjunto, AdjuntoConDatos, AdjuntoEntrante } from "../adjuntos";
 import type { Pedido } from "../types";
 import { AlmacenMemoria } from "./memoria";
 import { AlmacenSupabase } from "./supabase";
@@ -14,6 +15,13 @@ export interface Almacen {
   papeleraPendiente(): Promise<string[]>;
   /** El script confirma que ya los ha mandado a la papelera. */
   papeleraHecha(gmailIds: string[]): Promise<void>;
+  /** Adjuntos del email de un pedido, sin el contenido. */
+  adjuntos(pedidoId: string): Promise<Adjunto[]>;
+  /** Un adjunto con su contenido en base64 (null si no existe). */
+  adjunto(id: string): Promise<AdjuntoConDatos | null>;
+  /** Todos los adjuntos de un pedido con su contenido (para que los lea Claude). */
+  adjuntosConDatos(pedidoId: string): Promise<AdjuntoConDatos[]>;
+  guardarAdjuntos(pedidoId: string, adjuntos: AdjuntoEntrante[]): Promise<void>;
 }
 
 // En globalThis para que el modo demo no pierda los pedidos entre recargas de Next.

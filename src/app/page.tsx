@@ -12,6 +12,7 @@ import { colaboradoras, configCubicaje, firma, modoDemo } from "@/lib/config";
 import { calcularCubicaje, fmt } from "@/lib/cubicaje";
 import { avisosDe, generarPeticionDatos } from "@/lib/orden";
 import { direccion } from "@/lib/direccion";
+import { leeLaIA, tamanoLegible, type Adjunto } from "@/lib/adjuntos";
 import { almacen, explicarErrorAlmacen } from "@/lib/store";
 import type { Estado, Pedido, Punto } from "@/lib/types";
 
@@ -165,6 +166,36 @@ async function FacturasDelPedido({ p }: { p: Pedido }) {
   );
 }
 
+async function Adjuntos({ p }: { p: Pedido }) {
+  let lista: Adjunto[] = [];
+  try {
+    lista = await almacen().adjuntos(p.id);
+  } catch {
+    return null; // sin la migración de adjuntos el email se sigue viendo
+  }
+  if (!lista.length) return null;
+  return (
+    <div className="adjuntos">
+      <div className="etiqueta">Adjuntos ({lista.length})</div>
+      <ul>
+        {lista.map((a) => (
+          <li key={a.id}>
+            {a.guardado ? (
+              <a href={`/adjuntos/${a.id}`} target="_blank" rel="noopener noreferrer">📎 {a.nombre}</a>
+            ) : (
+              <span>📎 {a.nombre}</span>
+            )}
+            <span className="tenue">
+              {" "}· {tamanoLegible(a.tamano)}
+              {!a.guardado ? " · demasiado grande, ábrelo en Gmail" : leeLaIA(a.tipo) ? " · la IA lo lee" : " · la IA no lee este tipo de archivo"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Detalle({ p }: { p: Pedido }) {
   const cfg = configCubicaje();
   const lista = colaboradoras();
@@ -202,6 +233,7 @@ function Detalle({ p }: { p: Pedido }) {
           </div>
         </div>
         <pre className="email-texto">{p.emailTexto}</pre>
+        <Adjuntos p={p} />
       </article>
 
       {/* 2. Claude solo lee el email al pulsar este botón */}

@@ -93,6 +93,8 @@ input[readonly], textarea[readonly] { background: #f4f5f7; }
 .email-acciones { display: flex; align-items: center; gap: 10px; }
 .boton-secundario { background: #fff; color: var(--texto); border: 1px solid #c4c8d0; }
 
+.adjuntos { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.adjuntos ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
 .email-texto { white-space: pre-wrap; font: inherit; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--linea); max-height: 420px; overflow-y: auto; }
 .editar-ia { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .ruta { margin: 8px 0 0; font-size: 18px; }

@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { bloquesParaClaude, leeLaIA, type AdjuntoConDatos } from "./adjuntos";
 import type { DatosPedido } from "./types";
 
 const PuntoSchema = z.object({
@@ -51,11 +52,16 @@ Reglas:
 - Muchos emails están dictados por voz y les faltan palabras o signos: "de Donostia Austria" es "de Donostia a Austria" (recogida Donostia, entrega Austria). Si tras el origen aparece otro lugar sin preposición, ese lugar es el destino.
 - "lugar" es solo una población, provincia o país. Nunca pongas un segundo lugar (otra ciudad o un país distinto) en "direccion": "direccion" es solo calle, polígono o nave.
 - Horas habladas: "de 8:00 a 1:00 de la tarde" es 08:00-13:00; "a las 2 de la tarde" es 14:00.
-- Si de verdad no sabes cuál es el origen y cuál el destino, pon tu mejor interpretación y explícalo en "avisos".`;
+- Si de verdad no sabes cuál es el origen y cuál el destino, pon tu mejor interpretación y explícalo en "avisos".
+- El email puede traer adjuntos (PDF o fotos) antes del texto del email. Muchas veces el pedido viene ahí (una orden de carga, un albarán, una foto de una nota): úsalos igual que el texto. Si el texto y un adjunto se contradicen, usa el adjunto y explícalo en "avisos".
+- Ignora los adjuntos que no son un pedido de transporte (facturas, logos, firmas, publicidad). Si el único contenido es una factura u otro documento que no pide ningún transporte, deja los datos vacíos y di en "avisos" qué es ese documento.`;
 
 export class ErrorExtraccion extends Error {}
 
-export async function extraerPedido(email: { de: string; asunto: string; texto: string }): Promise<DatosPedido> {
+export async function extraerPedido(
+  email: { de: string; asunto: string; texto: string },
+  adjuntos: AdjuntoConDatos[] = [],
+): Promise<DatosPedido> {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new ErrorExtraccion("Falta ANTHROPIC_API_KEY: no se puede leer el email automáticamente.");
   }
@@ -67,12 +73,7 @@ export async function extraerPedido(email: { de: string; asunto: string; texto: 
     max_tokens: 16000,
     output_config: { effort: "medium", format: betaZodOutputFormat(PedidoSchema) },
     system: SISTEMA,
-    messages: [
-      {
-        role: "user",
-        content: `<email>\nDe: ${email.de}\nAsunto: ${email.asunto}\n\n${email.texto}\n</email>`,
-      },
-    ],
+    messages: [{ role: "user", content: contenidoParaClaude(email, adjuntos) }],
   });
 
   if (respuesta.stop_reason === "refusal") {
@@ -82,4 +83,19 @@ export async function extraerPedido(email: { de: string; asunto: string; texto: 
     throw new ErrorExtraccion("No se ha podido leer el pedido de este email.");
   }
   return respuesta.parsed_output;
+}
+
+/** Los adjuntos que Claude sabe leer (PDF e imágenes) y, después, el email en texto (la API recomienda los documentos antes del texto). */
+export function contenidoParaClaude(email: { de: string; asunto: string; texto: string }, adjuntos: AdjuntoConDatos[]) {
+  const bloques = bloquesParaClaude(adjuntos);
+  const otros = adjuntos.filter((a) => !a.datos || !leeLaIA(a.tipo)).map((a) => a.nombre);
+  const lista = adjuntos.length
+    ? `\n\nAdjuntos: ${adjuntos.map((a) => a.nombre).join(", ")}.` +
+      (bloques.length ? ` Van antes de este texto ${bloques.length === 1 ? "el que puedes leer" : `los ${bloques.length} que puedes leer`}.` : "") +
+      (otros.length ? ` No puedes ver: ${otros.join(", ")}.` : "")
+    : "";
+  return [
+    ...bloques,
+    { type: "text" as const, text: `<email>\nDe: ${email.de}\nAsunto: ${email.asunto}\n\n${email.texto}\n</email>${lista}` },
+  ];
 }

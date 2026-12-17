@@ -1,4 +1,6 @@
 import { construirPedido } from "../construir";
+import { randomUUID } from "node:crypto";
+import type { AdjuntoConDatos, AdjuntoEntrante } from "../adjuntos";
 import type { Pedido } from "../types";
 import type { Almacen } from "./index";
 
@@ -34,12 +36,31 @@ export class AlmacenMemoria implements Almacen {
     const g = this.pedidos.get(id)?.gmailId;
     if (g) this.papelera.add(g);
     this.pedidos.delete(id);
+    for (const [k, a] of this.archivos) if (a.pedidoId === id) this.archivos.delete(k);
   }
   async papeleraPendiente() {
     return [...this.papelera];
   }
   async papeleraHecha(gmailIds: string[]) {
     for (const g of gmailIds) this.papelera.delete(g);
+  }
+
+  private archivos = new Map<string, AdjuntoConDatos>();
+
+  async adjuntos(pedidoId: string) {
+    return (await this.adjuntosConDatos(pedidoId)).map(({ datos: _d, ...a }) => a);
+  }
+  async adjunto(id: string) {
+    return this.archivos.get(id) ?? null;
+  }
+  async adjuntosConDatos(pedidoId: string) {
+    return [...this.archivos.values()].filter((a) => a.pedidoId === pedidoId);
+  }
+  async guardarAdjuntos(pedidoId: string, adjuntos: AdjuntoEntrante[]) {
+    for (const a of adjuntos) {
+      const id = randomUUID();
+      this.archivos.set(id, { id, pedidoId, nombre: a.nombre, tipo: a.tipo, tamano: a.tamano, guardado: !!a.datos, datos: a.datos });
+    }
   }
 }
 

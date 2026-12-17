@@ -1,3 +1,4 @@
+import type { AdjuntoConDatos, AdjuntoEntrante } from "./adjuntos";
 import { colaboradoras } from "./config";
 import { construirPedido, type EmailEntrante } from "./construir";
 import { ErrorExtraccion, extraerPedido } from "./extraer";
@@ -13,12 +14,31 @@ export type { EmailEntrante };
  * Guarda el email tal cual, sin filtros y sin llamar a Claude.
  * Claude solo lo lee cuando Unai pulsa "Editar con IA" en el panel (ver `leerConIA`).
  */
-export async function crearDesdeEmail(email: EmailEntrante): Promise<Pedido> {
+export async function crearDesdeEmail(
+  email: EmailEntrante,
+  adjuntos: AdjuntoEntrante[] = [],
+): Promise<{ pedido: Pedido; errorAdjuntos: string | null }> {
   const db = almacen();
   const id = await db.siguienteId();
   const pedido = construirPedido(id, email, null, null);
   await db.guardar(pedido);
-  return pedido;
+  let errorAdjuntos: string | null = null;
+  try {
+    await db.guardarAdjuntos(id, adjuntos);
+  } catch (e) {
+    // El email se queda en el panel aunque fallen los adjuntos (p. ej. falta la migración 008).
+    errorAdjuntos = e instanceof Error ? e.message : String(e);
+    console.error(`No se han podido guardar los adjuntos de ${id}: ${errorAdjuntos}`);
+  }
+  return { pedido, errorAdjuntos };
+}
+
+async function adjuntosParaLeer(id: string): Promise<AdjuntoConDatos[]> {
+  try {
+    return await almacen().adjuntosConDatos(id);
+  } catch {
+    return []; // sin la migración de adjuntos se lee solo el texto
+  }
 }
 
 /** Solo se llama desde el botón "Editar con IA": Claude lee el email y prepara la orden. */
@@ -29,7 +49,7 @@ export async function leerConIA(id: string): Promise<void> {
   let datos: DatosPedido | null = null;
   let error: string | null = null;
   try {
-    datos = await extraerPedido({ de: p.emailDe, asunto: p.emailAsunto, texto: p.emailTexto });
+    datos = await extraerPedido({ de: p.emailDe, asunto: p.emailAsunto, texto: p.emailTexto }, await adjuntosParaLeer(p.id));
   } catch (e) {
     error = e instanceof ErrorExtraccion ? e.message : "Error al leer el email. Prueba otra vez.";
   }

@@ -4,6 +4,9 @@
  * Google Apps Script que se ejecuta en TU cuenta de Gmail cada 5 minutos, coge los
  * emails nuevos de la bandeja de entrada y los manda al panel (/api/inbound).
  * Entran todos en el panel, sin filtros. Claude solo los lee al pulsar "Editar con IA".
+ * También manda los adjuntos (PDF, fotos...), así "Editar con IA" puede leer un pedido
+ * que venga en un PDF o en una foto. Los que no caben (más de unos 3 MB en total) se
+ * apuntan en el panel para abrirlos en Gmail.
  * El script lee tu correo, le pone la etiqueta "Panel grupaje" y, cuando borras un
  * email en el panel, lo mueve a la papelera de Gmail (no lo borra para siempre).
  * No envía nada.
@@ -19,6 +22,10 @@
 
 const ETIQUETA = "Panel grupaje";
 const MAX_VISTOS = 1000;
+// Vercel no acepta peticiones de más de 4,5 MB, y el base64 ocupa un tercio más.
+const MAX_ADJUNTOS_BYTES = 3 * 1024 * 1024;
+// Imágenes más pequeñas que esto suelen ser logos de la firma: no se mandan.
+const MIN_IMAGEN_BYTES = 10 * 1024;
 
 function instalar() {
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
@@ -74,6 +81,7 @@ function revisar() {
           asunto: m.getSubject(),
           texto: (m.getPlainBody() || "").slice(0, 20000) || "(email sin texto)",
           gmailId: m.getId(),
+          adjuntos: adjuntosDe(m),
         }),
         muteHttpExceptions: true,
       });
@@ -92,6 +100,29 @@ function revisar() {
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * Adjuntos del email en base64, hasta MAX_ADJUNTOS_BYTES en total. Los que no caben
+ * van sin "datos": el panel los enseña y avisa de que hay que abrirlos en Gmail.
+ */
+function adjuntosDe(m) {
+  let usados = 0;
+  const lista = [];
+  m.getAttachments({ includeInlineImages: false }).slice(0, 10).forEach((a) => {
+    const tipo = (a.getContentType() || "application/octet-stream").toLowerCase();
+    const tamano = a.getSize();
+    if (tipo.startsWith("image/") && tamano < MIN_IMAGEN_BYTES) return;
+    const cabe = usados + tamano <= MAX_ADJUNTOS_BYTES;
+    if (cabe) usados += tamano;
+    lista.push({
+      nombre: a.getName() || "adjunto",
+      tipo,
+      tamano,
+      datos: cabe ? Utilities.base64Encode(a.getBytes()) : null,
+    });
+  });
+  return lista;
 }
 
 /**

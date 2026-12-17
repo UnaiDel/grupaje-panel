@@ -41,6 +41,7 @@ Todas las variables están explicadas en [`.env.example`](.env.example).
    Todos los emails entran en el panel tal cual, **sin filtros y sin gastar Claude**. Claude solo lee un email cuando pulsas **Editar con IA** en ese email.
    Si tu base de datos ya existía, ejecuta una vez `supabase/migraciones/005_sin_leer.sql` en el SQL Editor.
    Al pulsar **Borrar email** en el panel, el script mueve ese email a la papelera de Gmail en su siguiente vuelta (necesita la migración `supabase/migraciones/006_papelera_gmail.sql` y la versión nueva del script).
+   **Adjuntos**: el script manda también los adjuntos del email (hasta unos 3 MB en total; los que no caben se apuntan para abrirlos en Gmail). Se ven en el email del panel y **Editar con IA** lee los PDF y las fotos, así un pedido que venga en un adjunto se rellena igual. Necesita la migración `supabase/migraciones/008_adjuntos.sql` y volver a pegar `scripts/gmail-a-panel.gs` en Apps Script.
    **Con Gmail** no hace falta ningún servicio extra: `scripts/gmail-a-panel.gs` es un Google Apps Script que se ejecuta en tu cuenta cada 5 minutos y manda los emails nuevos de la bandeja de entrada a `/api/inbound`. Las instrucciones están al principio del archivo.
 
 ## Desarrollo

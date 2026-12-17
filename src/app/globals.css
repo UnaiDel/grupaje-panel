@@ -126,3 +126,40 @@ input[readonly], textarea[readonly] { background: #f4f5f7; }
   .camion, .pales rect, .carretera, .humo span { animation: none; }
 }
 .pedir-datos { border-color: var(--mal-borde); }
+
+/* Pestañas Pedidos / Facturas */
+.pestanas { display: flex; gap: 4px; }
+.pestana { padding: 8px 14px; border-radius: 8px; color: var(--tenue); text-decoration: none; font-weight: 600; }
+.pestana:hover { background: var(--fondo); }
+.pestana-activa { background: var(--acento-suave); color: var(--acento); }
+
+/* Facturas */
+.facturas { display: flex; flex-direction: column; gap: 14px; padding-top: 20px; padding-bottom: 40px; max-width: 1100px; }
+.barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.periodos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0; }
+.chip { padding: 6px 12px; border: 1px solid #c4c8d0; border-radius: 999px; color: var(--texto); text-decoration: none; font-size: 14px; }
+.chip-activo { background: var(--texto); border-color: var(--texto); color: #fff; }
+.separador { width: 1px; height: 22px; background: var(--borde); margin: 0 6px; }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.cifra { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo); }
+.cifra b { font-size: 20px; }
+.campo { display: flex; flex-direction: column; gap: 4px; }
+td input { min-width: 80px; }
+.totales { min-width: 0; width: auto; margin-left: auto; margin-top: 12px; }
+.totales td { padding: 6px 0 6px 24px; text-align: right; }
+.totales .total td { font-weight: 700; font-size: 17px; border-top: 2px solid var(--texto); }
+.hoja { padding: 36px 40px; display: flex; flex-direction: column; gap: 20px; }
+.hoja-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; }
+.hoja-emisor { font-weight: 700; font-size: 18px; }
+.hoja-numero { text-align: right; }
+.hoja-n { font-size: 22px; font-weight: 700; }
+.hoja-cliente { padding: 12px 14px; border: 1px solid var(--borde); border-radius: 8px; max-width: 420px; }
+.hoja-notas { white-space: pre-wrap; }
+
+@media print {
+  body { background: #fff; }
+  .no-imprimir, .cabecera { display: none !important; }
+  .facturas { padding: 0; max-width: none; }
+  .hoja { border: 0; padding: 0; }
+  table { min-width: 0; }
+}

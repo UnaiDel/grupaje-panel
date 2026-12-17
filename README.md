@@ -8,6 +8,18 @@ Panel web para los pedidos de grupaje que llegan por email:
 4. **Orden para la colaboradora** ya redactada. La revisas, la editas si hace falta, eliges colaboradora y le das a **Aprobar y enviar**. Nada se envía sin ese botón.
 5. **Historial** de todos los pedidos con su estado y lo que se envió.
 
+## Facturas
+
+Pestaña **Facturas** (arriba a la derecha):
+
+- **Crear factura** desde un pedido enviado: sale rellena con el cliente y la ruta; tú pones el precio. Si ya facturaste antes a ese cliente, el NIF y la dirección se rellenan solos.
+- **Emitir factura** le da el siguiente número correlativo (`F2026-0001`, `F2026-0002`…) y la fecha de hoy. Una factura emitida ya no se puede cambiar ni borrar; se corrige con **Corregir (rectificativa)** (serie `R2026-…`).
+- **Imprimir o guardar PDF** usa el diálogo de impresión del navegador.
+- **Seguimiento para Hacienda**: base, IVA repercutido y total por trimestre o año, lo que queda por cobrar y **Descargar libro** (CSV que abre Excel) para la gestoría y el modelo 303.
+- **No se envían a TicketBAI.** En Gipuzkoa las facturas oficiales tienen que salir de un software TicketBAI.
+
+Para activarlo: ejecuta `supabase/migraciones/007_facturas.sql` en el SQL Editor y pon en Vercel `EMISOR_NOMBRE`, `EMISOR_NIF` y `EMISOR_DIRECCION` (ver `.env.example`).
+
 ## Probarlo en tu ordenador
 
 ```bash

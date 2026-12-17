@@ -4,6 +4,10 @@ import { AutoRefresco } from "./AutoRefresco";
 import { BotonConfirmar } from "./BotonConfirmar";
 import { BotonEnviar } from "./BotonEnviar";
 import { Cargando } from "./Cargando";
+import { Navegacion } from "./Navegacion";
+import { accionNuevaFactura } from "./facturas/acciones";
+import { almacenFacturas } from "@/lib/facturas/almacen";
+import { euros } from "@/lib/facturas/calculo";
 import { colaboradoras, configCubicaje, firma, modoDemo } from "@/lib/config";
 import { calcularCubicaje, fmt } from "@/lib/cubicaje";
 import { avisosDe, generarPeticionDatos } from "@/lib/orden";
@@ -89,6 +93,7 @@ export default async function Panel({
               </div>
             )}
           </div>
+          <Navegacion activa="pedidos" />
           <div className="contadores">
             <span><b>{cuenta("sin_leer")}</b> sin leer</span>
             <span><b>{cuenta("pendiente")}</b> por revisar</span>
@@ -133,6 +138,30 @@ function PuntoTarjeta({ titulo, p }: { titulo: string; p: Punto }) {
       <div className="punto-cuando">{cuando || <span className="falta">Horario sin indicar</span>}</div>
       {p.contacto && <div className="tenue">Contacto: {p.contacto}</div>}
     </div>
+  );
+}
+
+async function FacturasDelPedido({ p }: { p: Pedido }) {
+  let facturas: Awaited<ReturnType<ReturnType<typeof almacenFacturas>["dePedido"]>> = [];
+  try {
+    facturas = await almacenFacturas().dePedido(p.id);
+  } catch {
+    // sin la migración de facturas el pedido se sigue viendo
+  }
+  return (
+    <form action={accionNuevaFactura} className="tarjeta editar-ia">
+      <input type="hidden" name="pedido_id" value={p.id} />
+      <h2 style={{ margin: 0 }}>Factura</h2>
+      {facturas.map((f) => (
+        <Link key={f.id} href={`/facturas/${f.id}`}>
+          {f.numero ?? "Borrador"} · {euros(f.total)}
+        </Link>
+      ))}
+      <button type="submit" className="boton boton-secundario">
+        {facturas.length ? "Crear otra factura" : "Crear factura"}
+      </button>
+      {!facturas.length && <span className="tenue">Se rellena con el cliente y la ruta de este pedido; tú pones el precio.</span>}
+    </form>
   );
 }
 
@@ -261,6 +290,8 @@ function Detalle({ p }: { p: Pedido }) {
           )}
         </form>
       )}
+
+      {enviado && <FacturasDelPedido p={p} />}
 
       <p className="tenue pie">
         Estándar {cfg.largoCm}×{cfg.anchoCm}×{cfg.altoCm} cm · factor de cubicaje {cfg.factorKgM3} kg/m³
